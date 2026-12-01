@@ -4,10 +4,12 @@
 
 # Hermes Agent for Home Assistant
 
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
+<!-- ha-marketplace:exclude-start -->
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![CI](https://github.com/FaserF/ha-hermes-agent/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-hermes-agent/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Semantic Versioning: SemVer](https://img.shields.io/badge/versioning-SemVer-informational.svg)](https://semver.org)
+<!-- ha-marketplace:exclude-end -->
 
 Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamlessly connects Home Assistant to your local or remote Hermes Agent instance, providing autonomous tool calling, multi-agent reasoning, voice conversation pipelines, scheduled jobs monitoring, multi-channel platform adapters (Telegram, Teams), and comprehensive system telemetry.
 
@@ -87,11 +89,12 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 🚀 Installation
 
-### Option 1: HACS (Recommended)
+### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
 
-1. Open **HACS** in Home Assistant.
+1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
 2. Navigate to **Integrations**, click the three dots in the upper right corner, and select **Custom repositories**.
 3. Add `https://github.com/FaserF/ha-hermes-agent` with category **Integration**.
 4. Search for **Hermes Agent**, click **Download**, and restart Home Assistant.
@@ -103,6 +106,7 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 3. Restart Home Assistant.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 
