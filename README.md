@@ -27,15 +27,18 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 ## 🌟 Key Features & Platforms
 
 ### 1. 🗣️ Assist Voice & Conversation Agent (`conversation.hermes_agent_*`)
+
 - **Native LLM Tool / Intent Calling**: Control smart home devices, query states, trigger automations, and run scripts through Home Assistant's built-in LLM Assist API.
 - **Multi-Step Autonomous Reasoning**: Handles up to 10 sequential tool iterations to solve complex multi-device instructions.
 - **Configurable LLM Parameters**: Customize system prompts with Jinja2 template support, temperature, top_p, and token limits.
 
 ### 2. 🧠 Autonomous AI Task Engine (`ai_task.hermes_agent_*`)
+
 - **Native Home Assistant AI Tasks**: Complies with Home Assistant's AI Task specifications (`GENERATE_DATA`, `GENERATE_IMAGE`, `SUPPORT_ATTACHMENTS`).
 - Power automation suggestions, blueprints, and analytical smart home summaries through autonomous reasoning.
 
 ### 3. 📊 Gateway & Agent Telemetry Sensors (`sensor.hermes_agent_*`)
+
 - **Real-Time Performance**:
   - `sensor.hermes_agent_gateway_status`: Operational status of the agent gateway.
   - `sensor.hermes_agent_system_state`: Current agent state (idle, busy, running).
@@ -55,6 +58,7 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
   - `sensor.hermes_agent_version`: Hermes Agent software version.
 
 ### 4. 🛡️ System & Adapter Binary Sensors (`binary_sensor.hermes_agent_*`)
+
 - **Connectivity & Health**:
   - `binary_sensor.hermes_agent_connected`: Gateway reachable and answering requests.
   - `binary_sensor.hermes_agent_problem`: Flags backend health warnings or failures.
@@ -64,16 +68,19 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
   - `binary_sensor.hermes_agent_teams_adapter`: Status of connected Microsoft Teams bot adapter.
 
 ### 5. 🎛️ Dynamic Model Selectors (`select.hermes_agent_*`)
+
 - **`select.hermes_agent_conversation_model`**: Dynamically switch the conversation model on the fly without reloading or modifying configuration.
 - **`select.hermes_agent_ai_task_model`**: Dynamically switch the AI task reasoning model.
 
 ### 6. ⚡ Autonomous Switches & Action Buttons (`switch` & `button`)
+
 - **`switch.hermes_agent_autonomous_execution`**: Toggle autonomous tool execution without user confirmation.
 - **`switch.hermes_agent_telemetry_reporting`**: Enable or disable continuous telemetry polling.
 - **`button.hermes_agent_refresh_gateway`**: Force an instant data refresh from the gateway.
 - **`button.hermes_agent_check_health`**: Execute an explicit health ping and update diagnostic attributes.
 
 ### 7. 🤖 AI Automation Suggester & Diagnostics (`sensor` & services)
+
 - **`sensor.hermes_agent_automation_suggestions`**: Real-time sensor exposing the suggested description, ready-to-use YAML block, and processed entity count for dashboard Markdown cards.
 - **`hermes_agent.suggest_automations`**: Scans live entities across areas and domains, generates bespoke YAML automations, and posts persistent notifications in Home Assistant UI.
 - **`hermes_agent.analyze_automation`**: Deeply analyzes existing automations or YAML snippets for syntax errors, race conditions, edge cases, and performance gains.
@@ -81,6 +88,7 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 - **`hermes_agent.analyze_camera`**: Captures security camera frames and uses multimodal Hermes vision to inspect activities, risks, package deliveries, or persons.
 
 ### 8. 🛠️ Session & Job Management Services
+
 - **`hermes_agent.create_session`**: Create autonomous conversation sessions with optional starting instructions.
 - **`hermes_agent.send_message`**: Send direct messages to specific sessions or chat directly.
 - **`hermes_agent.execute_ai_task`**: Run arbitrary reasoning or autonomous tasks with custom system prompt overrides.
@@ -119,6 +127,7 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 ### Options Flow Settings
 
 Click **Configure** on the Hermes Agent integration card to fine-tune:
+
 - **Conversation Model**: Select default model for voice assist.
 - **Assist System Prompt**: Custom system prompt with Jinja2 templating support.
 - **Temperature & Top P**: Generation randomness controls.
@@ -133,12 +142,12 @@ Click **Configure** on the Hermes Agent integration card to fine-tune:
 This integration adheres to strict semantic versioning (`major.minor.patch`), robust linting with `ruff`, strict type checking with `mypy`, and 100% automated test coverage with `pytest` and `pytest-homeassistant-custom-component`.
 
 Run the test suite locally:
+
 ```bash
 pytest tests/ -v
 ```
 
 ---
-
 
 ## 🔌 Recommended Hardware & Ecosystem Links
 
