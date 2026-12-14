@@ -22,6 +22,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .client import HermesAgentClient
 from .const import (
     CONF_CHAT_MODEL,
+    CONF_DUAL_AI_ENABLED,
     CONF_LLM_HASS_API,
     CONF_MAX_TOKENS,
     CONF_PROMPT,
@@ -30,6 +31,7 @@ from .const import (
     DATA_CLIENT,
     DATA_COORDINATOR,
     DEFAULT_CHAT_MODEL,
+    DEFAULT_DUAL_AI_ENABLED,
     DEFAULT_MAX_TOKENS,
     DEFAULT_PROMPT,
     DEFAULT_TEMPERATURE,
@@ -39,6 +41,7 @@ from .const import (
     MAX_TOOL_ITERATIONS,
 )
 from .coordinator import HermesAgentDataUpdateCoordinator
+from .dual_ai import async_try_system1_preroute, resolve_context
 from .helpers import get_device_info
 
 
@@ -104,6 +107,42 @@ class HermesAgentConversationEntity(
             LOGGER.warning("Error rendering prompt template: %s", exc)
             prompt_str = prompt_raw
 
+        conversation_id = user_input.conversation_id or uuid.uuid4().hex
+        user_content = user_input.text
+
+        if options.get(CONF_DUAL_AI_ENABLED, DEFAULT_DUAL_AI_ENABLED):
+            (
+                direct_reply,
+                action_state,
+                room_ctx,
+                device_ctx,
+            ) = await async_try_system1_preroute(
+                self.hass, self.entry, user_input.text, user_input.device_id
+            )
+            if direct_reply is not None:
+                intent_response = conversation.intent.IntentResponse(
+                    language=user_input.language
+                )
+                intent_response.async_set_speech(direct_reply)
+                return ConversationResult(
+                    response=intent_response, conversation_id=conversation_id
+                )
+            prompt_str = (
+                f'{prompt_str}\n\nOriginating Room: "{room_ctx}"\n'
+                f'Originating Device: "{device_ctx}"'
+            )
+            if action_state is not None:
+                user_content = (
+                    f'User Command: "{user_input.text}"\n'
+                    f"Action State: {json.dumps(action_state)}"
+                )
+        elif user_input.device_id:
+            room_ctx, device_ctx = resolve_context(self.hass, user_input.device_id)
+            prompt_str = (
+                f'{prompt_str}\n\nOriginating Room: "{room_ctx}"\n'
+                f'Originating Device: "{device_ctx}"'
+            )
+
         # Prepare LLM API and tools if explicitly configured
         llm_api_id = options.get(CONF_LLM_HASS_API)
         tools: list[dict[str, Any]] | None = None
@@ -136,13 +175,12 @@ class HermesAgentConversationEntity(
             except Exception as exc:  # noqa: BLE001
                 LOGGER.debug("LLM tools could not be loaded: %s", exc)
 
-        conversation_id = user_input.conversation_id or uuid.uuid4().hex
         prior_messages = self.history.get(conversation_id, [])
 
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": prompt_str},
             *prior_messages,
-            {"role": "user", "content": user_input.text},
+            {"role": "user", "content": user_content},
         ]
 
         iterations = 0

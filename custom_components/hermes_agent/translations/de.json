@@ -34,7 +34,20 @@
           "ai_task_model": "KI-Aufgaben-Modell",
           "ai_task_prompt": "KI-Aufgaben System-Prompt",
           "ai_task_temperature": "KI-Aufgaben Temperatur",
-          "ai_task_max_tokens": "KI-Aufgaben Max Tokens"
+          "ai_task_max_tokens": "KI-Aufgaben Max Tokens",
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "dual_ai_enabled": "System 1 Schnell-Vorrouter aktivieren",
+          "sys1_api_url": "System 1 API URL (OmniRoute)",
+          "sys1_api_key": "System 1 API Key (optional)",
+          "sys1_model": "System 1 Router-Kaskade / Modell",
+          "sys1_prompt": "System 1 Router-Prompt",
+          "sys1_temperature": "System 1 Temperatur",
+          "sys1_max_tokens": "System 1 Max Tokens",
+          "sys1_timeout": "System 1 Timeout (Sekunden)",
+          "dual_ai_exposed_only": "Nur für Assist freigegebene Entitäten (Sicherheitsfilter)",
+          "dual_ai_granularity": "Gerätesteuerungs-Granularität",
+          "dual_ai_max_choices": "Max. Entscheidungsoptionen (<= 255)",
+          "dual_ai_fast_confirm": "Schnelle lokale Bestätigung (Hermes-Umweg überspringen)"
         }
       }
     }

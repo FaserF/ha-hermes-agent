@@ -101,6 +101,37 @@ DATA_SUGGESTIONS_SENSOR: Final = "suggestions_sensor"
 # Max tool calling iterations in conversation agent
 MAX_TOOL_ITERATIONS: Final = 10
 
+# System 1 Pre-Router & Dual-AI options (universally configurable, OmniRoute auto/* cascades)
+CONF_DUAL_AI_ENABLED: Final = "dual_ai_enabled"
+CONF_SYS1_API_URL: Final = "sys1_api_url"
+CONF_SYS1_API_KEY: Final = "sys1_api_key"
+CONF_SYS1_MODEL: Final = "sys1_model"
+CONF_SYS1_PROMPT: Final = "sys1_prompt"
+CONF_SYS1_TEMPERATURE: Final = "sys1_temperature"
+CONF_SYS1_MAX_TOKENS: Final = "sys1_max_tokens"
+CONF_SYS1_TIMEOUT: Final = "sys1_timeout"
+CONF_DUAL_AI_EXPOSED_ONLY: Final = "dual_ai_exposed_only"
+CONF_DUAL_AI_GRANULARITY: Final = "dual_ai_granularity"
+CONF_DUAL_AI_MAX_CHOICES: Final = "dual_ai_max_choices"
+CONF_DUAL_AI_FAST_CONFIRM: Final = "dual_ai_fast_confirm"
+
+DEFAULT_DUAL_AI_ENABLED: Final = False
+DEFAULT_SYS1_API_URL: Final = "http://omniroute:20128/v1"
+DEFAULT_SYS1_API_KEY: Final = ""
+DEFAULT_SYS1_MODEL: Final = "auto/system1-router"
+DEFAULT_SYS1_TEMPERATURE: Final = 0.0
+DEFAULT_SYS1_MAX_TOKENS: Final = 120
+DEFAULT_SYS1_TIMEOUT: Final = 15.0
+DEFAULT_DUAL_AI_EXPOSED_ONLY: Final = True
+DEFAULT_DUAL_AI_GRANULARITY: Final = "full"
+DEFAULT_DUAL_AI_MAX_CHOICES: Final = 255
+DEFAULT_DUAL_AI_FAST_CONFIRM: Final = True
+DEFAULT_SYS1_PROMPT: Final = (
+    "You are a smart home router. The user is in '{room}' speaking via '{device}'. "
+    "Pick the single most appropriate action from the choices to fulfill the command. "
+    "If the user asks a general question or needs Hermes Agent reasoning, select 'CHAT'."
+)
+
 # Attributes
 ATTR_LATENCY_MS: Final = "latency_ms"
 ATTR_ACTIVE_MODELS: Final = "active_models"
