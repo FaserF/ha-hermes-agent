@@ -17,7 +17,11 @@ DATA_STATIC_SERVED: Final = f"{DOMAIN}_static_files_served"
 
 async def async_setup_static_files(hass: HomeAssistant) -> None:
     """Register static path once per HA process if built assets exist."""
-    if not isinstance(getattr(hass, 'data', None), dict) or hass.http is None or DATA_STATIC_SERVED in hass.data:
+    if (
+        not isinstance(getattr(hass, "data", None), dict)
+        or hass.http is None
+        or DATA_STATIC_SERVED in hass.data
+    ):
         return
     if not await hass.async_add_executor_job(STATIC_PATH.is_dir):
         return

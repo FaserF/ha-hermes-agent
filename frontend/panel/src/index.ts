@@ -35,6 +35,7 @@ export class HermesAgentPanel extends LitElement {
 
   private async _load(): Promise<void> {
     if (!this.hass) return;
+    this._error = "";
     try {
       this._snap = await this.hass.callWS<HermesSnapshot>({ type: "hermes_agent/snapshot" });
     } catch (err) {

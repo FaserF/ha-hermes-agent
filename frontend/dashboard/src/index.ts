@@ -50,6 +50,11 @@ export class HermesPromptFeature extends LitElement {
   @property({ attribute: false }) public hass?: HassLike;
   @state() private _text = "";
   @state() private _busy = false;
+  @state() private _config: Record<string, unknown> = {};
+
+  public setConfig(config: Record<string, unknown>): void {
+    this._config = config ?? {};
+  }
 
   static styles = css`
     .row { display: flex; gap: 6px; padding-top: 6px; }
