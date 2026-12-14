@@ -32,7 +32,7 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
     except ImportError:
         return
 
-    @websocket_api.websocket_command({vol.Required("type"): "hermes_agent/snapshot"})
+    @websocket_api.websocket_command({"type": "hermes_agent/snapshot"})
     @websocket_api.require_admin
     @websocket_api.async_response
     async def ws_snapshot(
@@ -61,7 +61,7 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
         )
 
     @websocket_api.websocket_command(
-        {vol.Required("type"): "hermes_agent/run_prompt", vol.Required("prompt"): str}
+        {"type": "hermes_agent/run_prompt", vol.Required("prompt"): str}
     )
     @websocket_api.require_admin
     @websocket_api.async_response
@@ -87,7 +87,7 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
 
     @websocket_api.websocket_command(
         {
-            vol.Required("type"): "hermes_agent/job_action",
+            "type": "hermes_agent/job_action",
             vol.Required("job_id"): str,
             vol.Required("action"): vol.In(["run", "pause", "resume"]),
         }
