@@ -34,7 +34,20 @@
           "ai_task_model": "AI Task Model",
           "ai_task_prompt": "AI Task System Prompt",
           "ai_task_temperature": "AI Task Temperature",
-          "ai_task_max_tokens": "AI Task Max Tokens"
+          "ai_task_max_tokens": "AI Task Max Tokens",
+          "scan_interval": "Poll Interval (seconds)",
+          "dual_ai_enabled": "Enable System 1 Fast Pre-Router",
+          "sys1_api_url": "System 1 API URL (OmniRoute)",
+          "sys1_api_key": "System 1 API Key (optional)",
+          "sys1_model": "System 1 Router Cascade / Model",
+          "sys1_prompt": "System 1 Router Prompt",
+          "sys1_temperature": "System 1 Temperature",
+          "sys1_max_tokens": "System 1 Max Tokens",
+          "sys1_timeout": "System 1 Timeout (seconds)",
+          "dual_ai_exposed_only": "Assist-Exposed Entities Only (Security Filter)",
+          "dual_ai_granularity": "Device Control Granularity",
+          "dual_ai_max_choices": "Max Decision Choices (<= 255)",
+          "dual_ai_fast_confirm": "Fast Local Confirmation (Skip Hermes Roundtrip)"
         }
       }
     }

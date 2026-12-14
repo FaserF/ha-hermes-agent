@@ -9,6 +9,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import aiohttp_client, llm
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -31,10 +32,22 @@ from .const import (
     CONF_API_KEY,
     CONF_API_URL,
     CONF_CHAT_MODEL,
+    CONF_DUAL_AI_ENABLED,
+    CONF_DUAL_AI_EXPOSED_ONLY,
+    CONF_DUAL_AI_FAST_CONFIRM,
+    CONF_DUAL_AI_GRANULARITY,
+    CONF_DUAL_AI_MAX_CHOICES,
     CONF_LLM_HASS_API,
     CONF_MAX_TOKENS,
     CONF_PROMPT,
     CONF_SCAN_INTERVAL,
+    CONF_SYS1_API_KEY,
+    CONF_SYS1_API_URL,
+    CONF_SYS1_MAX_TOKENS,
+    CONF_SYS1_MODEL,
+    CONF_SYS1_PROMPT,
+    CONF_SYS1_TEMPERATURE,
+    CONF_SYS1_TIMEOUT,
     CONF_TEMPERATURE,
     CONF_TOP_P,
     DEFAULT_AI_TASK_MAX_TOKENS,
@@ -43,10 +56,22 @@ from .const import (
     DEFAULT_AI_TASK_TEMPERATURE,
     DEFAULT_API_URL,
     DEFAULT_CHAT_MODEL,
+    DEFAULT_DUAL_AI_ENABLED,
+    DEFAULT_DUAL_AI_EXPOSED_ONLY,
+    DEFAULT_DUAL_AI_FAST_CONFIRM,
+    DEFAULT_DUAL_AI_GRANULARITY,
+    DEFAULT_DUAL_AI_MAX_CHOICES,
     DEFAULT_MAX_TOKENS,
     DEFAULT_NAME,
     DEFAULT_PROMPT,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SYS1_API_KEY,
+    DEFAULT_SYS1_API_URL,
+    DEFAULT_SYS1_MAX_TOKENS,
+    DEFAULT_SYS1_MODEL,
+    DEFAULT_SYS1_PROMPT,
+    DEFAULT_SYS1_TEMPERATURE,
+    DEFAULT_SYS1_TIMEOUT,
     DEFAULT_TEMPERATURE,
     DEFAULT_TOP_P,
     DOMAIN,
@@ -289,6 +314,131 @@ class HermesAgentOptionsFlowHandler(config_entries.OptionsFlow):
                         unit_of_measurement="s",
                     )
                 ),
+                vol.Optional(
+                    CONF_DUAL_AI_ENABLED,
+                    default=entry_options.get(
+                        CONF_DUAL_AI_ENABLED, DEFAULT_DUAL_AI_ENABLED
+                    ),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_SYS1_API_URL,
+                    default=entry_options.get(CONF_SYS1_API_URL, DEFAULT_SYS1_API_URL),
+                ): TextSelector(),
+                vol.Optional(
+                    CONF_SYS1_API_KEY,
+                    default=entry_options.get(CONF_SYS1_API_KEY, DEFAULT_SYS1_API_KEY),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    CONF_SYS1_MODEL,
+                    default=entry_options.get(CONF_SYS1_MODEL, DEFAULT_SYS1_MODEL),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(
+                                value="auto/system1-router",
+                                label="OmniRoute auto/system1-router",
+                            ),
+                            SelectOptionDict(
+                                value="auto/smart",
+                                label="OmniRoute auto/smart",
+                            ),
+                            *model_options,
+                        ],
+                        mode=SelectSelectorMode.DROPDOWN,
+                        custom_value=True,
+                    )
+                ),
+                vol.Optional(
+                    CONF_SYS1_PROMPT,
+                    default=entry_options.get(CONF_SYS1_PROMPT, DEFAULT_SYS1_PROMPT),
+                ): TemplateSelector(),
+                vol.Optional(
+                    CONF_SYS1_TEMPERATURE,
+                    default=entry_options.get(
+                        CONF_SYS1_TEMPERATURE, DEFAULT_SYS1_TEMPERATURE
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0.0,
+                        max=1.0,
+                        step=0.05,
+                        mode=NumberSelectorMode.SLIDER,
+                    )
+                ),
+                vol.Optional(
+                    CONF_SYS1_MAX_TOKENS,
+                    default=entry_options.get(
+                        CONF_SYS1_MAX_TOKENS, DEFAULT_SYS1_MAX_TOKENS
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=16,
+                        max=1024,
+                        step=8,
+                        mode=NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Optional(
+                    CONF_SYS1_TIMEOUT,
+                    default=entry_options.get(CONF_SYS1_TIMEOUT, DEFAULT_SYS1_TIMEOUT),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=2.0,
+                        max=60.0,
+                        step=1.0,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="s",
+                    )
+                ),
+                vol.Optional(
+                    CONF_DUAL_AI_EXPOSED_ONLY,
+                    default=entry_options.get(
+                        CONF_DUAL_AI_EXPOSED_ONLY, DEFAULT_DUAL_AI_EXPOSED_ONLY
+                    ),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_DUAL_AI_GRANULARITY,
+                    default=entry_options.get(
+                        CONF_DUAL_AI_GRANULARITY, DEFAULT_DUAL_AI_GRANULARITY
+                    ),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(
+                                value="full",
+                                label="Full (On / Off / Toggle)",
+                            ),
+                            SelectOptionDict(
+                                value="compact",
+                                label="Compact (On / Off)",
+                            ),
+                            SelectOptionDict(
+                                value="state_aware",
+                                label="Minimal (State-aware single action)",
+                            ),
+                        ],
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_DUAL_AI_MAX_CHOICES,
+                    default=entry_options.get(
+                        CONF_DUAL_AI_MAX_CHOICES, DEFAULT_DUAL_AI_MAX_CHOICES
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=10,
+                        max=255,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Optional(
+                    CONF_DUAL_AI_FAST_CONFIRM,
+                    default=entry_options.get(
+                        CONF_DUAL_AI_FAST_CONFIRM, DEFAULT_DUAL_AI_FAST_CONFIRM
+                    ),
+                ): BooleanSelector(),
             }
         )
 
