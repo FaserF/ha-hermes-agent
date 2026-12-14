@@ -70,3 +70,8 @@ release_body.md
 CHANGELOG_BODY.md
 updated_draft_body.md
 *.zip
+
+# Built frontend assets (packaged on release)
+custom_components/*/static/
+
+node_modules/

@@ -18,14 +18,18 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import HermesAgentDataUpdateCoordinator
+from .frontend import async_setup_frontend
 from .helpers import set_integration_version
+from .llm_api import async_setup_llm_api
 from .services import async_setup_services, async_unload_services
+from .ws_api import async_setup_ws_api
 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up Hermes Agent integration services."""
     hass.data.setdefault(DOMAIN, {})
     async_setup_services(hass)
+    async_setup_ws_api(hass)
     return True
 
 
@@ -69,6 +73,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_setup_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(await async_setup_frontend(hass))
+    if (unload_llm := await async_setup_llm_api(hass)) is not None:
+        entry.async_on_unload(unload_llm)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     entry.async_create_background_task(
         hass,

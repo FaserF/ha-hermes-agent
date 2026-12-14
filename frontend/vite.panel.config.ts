@@ -1,0 +1,14 @@
+import { defineConfig } from "vite";
+import { compression } from "vite-plugin-compression2";
+
+export default defineConfig({
+  base: "./",
+  build: {
+    outDir: "../custom_components/hermes_agent/static/panel",
+    emptyOutDir: true,
+    target: "es2021",
+    lib: { entry: "panel/src/index.ts", formats: ["es"], fileName: () => "hermes-agent-panel.js" },
+    rollupOptions: { output: { chunkFileNames: "chunks/[name]-[hash].js" } }
+  },
+  plugins: [compression({ algorithms: ["gzip", "brotliCompress"], exclude: [/\.(br|gz)$/] })]
+});
