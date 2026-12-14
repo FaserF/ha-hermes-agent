@@ -60,9 +60,12 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
             },
         )
 
-    @websocket_api.websocket_command(
-        {"type": "hermes_agent/run_prompt", vol.Required("prompt"): str}
-    )
+    run_prompt_schema: dict[Any, Any] = {
+        "type": "hermes_agent/run_prompt",
+        vol.Required("prompt"): str,
+    }
+
+    @websocket_api.websocket_command(run_prompt_schema)
     @websocket_api.require_admin
     @websocket_api.async_response
     async def ws_run_prompt(
@@ -85,13 +88,13 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
         )
         connection.send_result(msg["id"], {"response": content})
 
-    @websocket_api.websocket_command(
-        {
-            "type": "hermes_agent/job_action",
-            vol.Required("job_id"): str,
-            vol.Required("action"): vol.In(["run", "pause", "resume"]),
-        }
-    )
+    job_action_schema: dict[Any, Any] = {
+        "type": "hermes_agent/job_action",
+        vol.Required("job_id"): str,
+        vol.Required("action"): vol.In(["run", "pause", "resume"]),
+    }
+
+    @websocket_api.websocket_command(job_action_schema)
     @websocket_api.require_admin
     @websocket_api.async_response
     async def ws_job_action(
