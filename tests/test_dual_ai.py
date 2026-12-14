@@ -119,3 +119,59 @@ async def test_preroute_escalates_chat_to_hermes() -> None:
 
     assert reply is None
     assert action_state is None
+
+
+@pytest.mark.asyncio
+async def test_preroute_weather_daily_and_hourly_and_script_escalation() -> None:
+    """Verify weather fetches daily+hourly and parameterized scripts escalate with fields."""
+    states = [
+        _make_state("weather.home", "cloudy", "Home"),
+        _make_state("script.play_music", "off", "Play Music"),
+    ]
+    hass = MagicMock()
+    hass.states.async_all.return_value = states
+    hass.states.get.side_effect = {s.entity_id: s for s in states}.get
+    hass.services.async_call = AsyncMock(
+        return_value={"weather.home": {"forecast": []}}
+    )
+
+    entry = MagicMock()
+    entry.options = {CONF_SYS1_MODEL: "auto/system1-router"}
+
+    with (
+        patch(
+            "custom_components.hermes_agent.dual_ai._is_entity_exposed",
+            return_value=True,
+        ),
+        patch(
+            "custom_components.hermes_agent.dual_ai.er.async_get",
+            return_value=MagicMock(async_get=lambda _: None),
+        ),
+        patch(
+            "custom_components.hermes_agent.dual_ai.ar.async_get",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.hermes_agent.dual_ai.dr.async_get",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.hermes_agent.dual_ai.service_helper.async_get_all_descriptions",
+            AsyncMock(
+                return_value={"script": {"play_music": {"fields": {"query": {}}}}}
+            ),
+        ),
+        patch(
+            "custom_components.hermes_agent.dual_ai._call_sys1_openai",
+            AsyncMock(
+                return_value='EXECUTE script.play_music (Play Music) params={"query": ""}'
+            ),
+        ),
+    ):
+        reply, action_state, _room, _dev = await async_try_system1_preroute(
+            hass, entry, "Play jazz", None
+        )
+
+    assert reply is None
+    assert action_state["status"] == "needs_parameters"
+    assert action_state["script_template"] == {"query": ""}

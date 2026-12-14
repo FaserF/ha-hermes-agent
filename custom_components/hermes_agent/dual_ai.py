@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import json
 import re
 from typing import Any
 
@@ -235,7 +236,14 @@ async def _build_choices(
                 else {}
             )
             if fields:
-                actions.append(("CHAT", "escalate_script", {}))
+                template_obj = dict.fromkeys(fields, "")
+                actions.append(
+                    (
+                        f"EXECUTE {entity_id}{label_suffix} params={json.dumps(template_obj)}",
+                        "turn_on",
+                        {"script_template": template_obj},
+                    )
+                )
             else:
                 actions.append(("EXECUTE", "turn_on", {}))
         elif domain == "cover":
@@ -264,9 +272,11 @@ async def _build_choices(
                 )
 
         for verb, service, extra in actions:
-            if verb == "CHAT":
-                continue
-            choice = f"{verb} {entity_id}{label_suffix}"
+            choice = (
+                verb
+                if verb.startswith("EXECUTE ")
+                else f"{verb} {entity_id}{label_suffix}"
+            )
             candidates.append(
                 (
                     score,
@@ -411,20 +421,36 @@ async def async_try_system1_preroute(
     if domain == "weather" and entity_id:
         try:
             weather_state = hass.states.get(entity_id)
-            forecasts = await hass.services.async_call(
-                "weather",
-                "get_forecasts",
-                {"entity_id": entity_id, "type": "daily"},
-                blocking=True,
-                return_response=True,
-            )
+            daily_forecasts = None
+            hourly_forecasts = None
+            for f_type in ("daily", "hourly"):
+                try:
+                    res = await hass.services.async_call(
+                        "weather",
+                        "get_forecasts",
+                        {"entity_id": entity_id, "type": f_type},
+                        blocking=True,
+                        return_response=True,
+                    )
+                    if f_type == "daily":
+                        daily_forecasts = res
+                    else:
+                        hourly_forecasts = res
+                except Exception as f_err:  # noqa: BLE001
+                    LOGGER.debug(
+                        "Weather %s forecast failed for %s: %s",
+                        f_type,
+                        entity_id,
+                        f_err,
+                    )
             return (
                 None,
                 {
                     "status": "success",
                     "entity_id": entity_id,
                     "current": weather_state.state if weather_state else "unknown",
-                    "forecasts": forecasts,
+                    "daily_forecasts": daily_forecasts,
+                    "hourly_forecasts": hourly_forecasts,
                 },
                 room_ctx,
                 device_ctx,
@@ -432,6 +458,19 @@ async def async_try_system1_preroute(
         except Exception as err:  # noqa: BLE001
             LOGGER.warning("Weather fetch failed for %s: %s", entity_id, err)
             return None, {"status": "error", "message": str(err)}, room_ctx, device_ctx
+
+    if domain == "script" and action_data.get("script_template") and entity_id:
+        return (
+            None,
+            {
+                "status": "needs_parameters",
+                "entity_id": entity_id,
+                "script_service": f"script.{entity_id.split('.', 1)[1]}",
+                "script_template": action_data["script_template"],
+            },
+            room_ctx,
+            device_ctx,
+        )
 
     if entity_id and service:
         target_state = hass.states.get(entity_id)
