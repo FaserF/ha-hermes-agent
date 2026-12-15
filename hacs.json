@@ -2,5 +2,6 @@
   "name": "Hermes Agent",
   "render_readme": true,
   "zip_release": true,
-  "filename": "hermes_agent.zip"
+  "filename": "hermes_agent.zip",
+  "homeassistant": "2026.12.0"
 }
