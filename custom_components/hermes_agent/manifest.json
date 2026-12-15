@@ -18,5 +18,11 @@
   "issue_tracker": "https://github.com/FaserF/ha-hermes-agent/issues",
   "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.3-dev0"
+  "version": "1.0.3-dev0",
+  "dependencies": [
+    "http"
+  ],
+  "after_dependencies": [
+    "frontend"
+  ]
 }
