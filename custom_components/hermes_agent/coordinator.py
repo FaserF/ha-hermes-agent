@@ -9,7 +9,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
-    UpdateFailedUnreachable,
 )
 
 from .client import CannotConnect, HermesAgentClient, HermesAgentError, InvalidAuth
@@ -162,7 +161,7 @@ class HermesAgentDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "model_options": model_options,
             }
         except (CannotConnect, InvalidAuth, HermesAgentError) as err:
-            raise UpdateFailedUnreachable(f"Error communicating with Hermes Agent: {err}") from err
+            raise UpdateFailed(f"Error communicating with Hermes Agent: {err}") from err
         except Exception as err:
             raise UpdateFailed(
                 f"Unexpected error updating Hermes Agent data: {err}"
