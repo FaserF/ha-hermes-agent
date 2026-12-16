@@ -1,5 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { haUiTokens } from "../../shared/ha-ui/tokens.css";
 import type { HassLike, HermesSnapshot } from "../../shared/types";
 
 @customElement("hermes-agent-panel")
@@ -11,23 +12,32 @@ export class HermesAgentPanel extends LitElement {
   @state() private _busy = false;
   @state() private _error = "";
 
-  static styles = css`
+  static styles = [haUiTokens, css`
     :host { display: block; min-height: 100vh; background: var(--primary-background-color); color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px; animation: ha-tab-enter 240ms var(--ha-ui-spring) both; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 1.4rem; }
+    h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.015em; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .card {
+      background: var(--ha-ui-glass-bg);
+      backdrop-filter: var(--ha-ui-glass-blur); -webkit-backdrop-filter: var(--ha-ui-glass-blur);
+      border: 1px solid var(--ha-ui-glass-border);
+      box-shadow: var(--ha-ui-glass-highlight), var(--ha-ui-shadow-soft);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      transition: transform var(--ha-ui-spring-fast), border-color 160ms ease;
+    }
+    .card:hover { border-color: color-mix(in srgb, var(--primary-color, #03a9f4) 40%, var(--ha-ui-glass-border)); }
     .v { font-size: 1.4rem; font-weight: 700; color: var(--primary-color); }
     .k { font-size: 0.78rem; color: var(--secondary-text-color); }
     .prompt-row { display: flex; gap: 8px; }
-    input { flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
-    button { border: 1px solid var(--divider-color); border-radius: 8px; padding: 7px 12px; cursor: pointer; background: var(--primary-color); color: var(--text-primary-color, #fff); font: inherit; }
+    input { flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ha-ui-glass-border); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
+    button { border: 1px solid var(--ha-ui-glass-border); border-radius: 10px; padding: 7px 14px; cursor: pointer; background: var(--primary-color); color: var(--text-primary-color, #fff); font: inherit; font-weight: 600; transition: transform var(--ha-ui-spring-fast), opacity 160ms ease; }
+    button:hover { transform: translate3d(0, -1px, 0); opacity: 0.92; }
     button.ghost { background: var(--secondary-background-color); color: var(--primary-text-color); }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
-    pre { white-space: pre-wrap; background: var(--secondary-background-color); padding: 10px; border-radius: 8px; font-size: 0.85rem; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ha-ui-glass-border); }
+    pre { white-space: pre-wrap; background: var(--secondary-background-color); padding: 10px; border-radius: 10px; font-size: 0.85rem; }
     .err { color: var(--error-color, #dc2626); margin-bottom: 10px; }
-  `;
+  `];
 
   protected updated(changed: Map<string, unknown>): void {
     if (changed.has("hass") && this.hass && !this._snap && !this._busy) void this._load();
