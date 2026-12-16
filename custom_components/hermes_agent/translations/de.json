@@ -25,6 +25,9 @@
     },
     "abort": {
       "already_configured": "Diese Hermes Agent Instanz ist bereits konfiguriert."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {

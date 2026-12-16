@@ -25,6 +25,9 @@
     },
     "abort": {
       "already_configured": "This Hermes Agent instance is already configured."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
