@@ -1,6 +1,9 @@
 {
   "domain": "hermes_agent",
   "name": "Hermes Agent",
+  "after_dependencies": [
+    "frontend"
+  ],
   "categories": [
     "ai_voice.ai_models",
     "ai_voice.voice_assistants"
@@ -12,17 +15,14 @@
   "connectivity": [
     "network"
   ],
+  "dependencies": [
+    "http"
+  ],
   "documentation": "https://github.com/FaserF/ha-hermes-agent",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/FaserF/ha-hermes-agent/issues",
   "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.3-dev0",
-  "dependencies": [
-    "http"
-  ],
-  "after_dependencies": [
-    "frontend"
-  ]
+  "version": "1.0.3-dev0"
 }
