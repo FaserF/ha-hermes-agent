@@ -8,12 +8,20 @@
           "api_url": "API-URL",
           "api_key": "API-Schlüssel (optional)"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Hermes Agent Gateway fehlgeschlagen. Überprüfen Sie URL und Netzwerk.",
       "invalid_auth": "Ungültiger API-Schlüssel oder Authentifizierungs-Token.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Diese Hermes Agent Instanz ist bereits konfiguriert."
@@ -54,56 +62,132 @@
   },
   "entity": {
     "sensor": {
-      "status": { "name": "Gateway-Status" },
-      "gateway_state": { "name": "Gateway-Zustand" },
-      "latency_ms": { "name": "Gateway-Latenz" },
-      "models_count": { "name": "Verfügbare Modelle" },
-      "active_agents": { "name": "Aktive Agenten" },
-      "sessions_count": { "name": "Aktive Sitzungen" },
-      "telegram_sessions": { "name": "Telegram-Sitzungen" },
-      "jobs_count": { "name": "Geplante Aufgaben" },
-      "skills_count": { "name": "Installierte Skills" },
-      "requests_today": { "name": "Anfragen heute" },
-      "messages_today": { "name": "Nachrichten heute" },
-      "tokens_today": { "name": "Tokens heute" },
-      "disk_usage": { "name": "Host-Festplattenbelegung" },
-      "disk_free_gb": { "name": "Freier Host-Speicher" },
-      "latency_p95_ms": { "name": "Antwortzeit P95" },
-      "active_runs": { "name": "Aktive Hintergrund-Läufe" },
-      "toolsets_count": { "name": "Aktive Toolsets" },
-      "latest_job_status": { "name": "Letzte Aufgabe" },
-      "readiness": { "name": "Gateway-Betriebsbereitschaft" },
-      "connected_platforms": { "name": "Verbundene Plattformen" },
-      "version": { "name": "Version" },
-      "automation_suggestions": { "name": "Automations-Vorschläge" }
+      "status": {
+        "name": "Gateway-Status"
+      },
+      "gateway_state": {
+        "name": "Gateway-Zustand"
+      },
+      "latency_ms": {
+        "name": "Gateway-Latenz"
+      },
+      "models_count": {
+        "name": "Verfügbare Modelle"
+      },
+      "active_agents": {
+        "name": "Aktive Agenten"
+      },
+      "sessions_count": {
+        "name": "Aktive Sitzungen"
+      },
+      "telegram_sessions": {
+        "name": "Telegram-Sitzungen"
+      },
+      "jobs_count": {
+        "name": "Geplante Aufgaben"
+      },
+      "skills_count": {
+        "name": "Installierte Skills"
+      },
+      "requests_today": {
+        "name": "Anfragen heute"
+      },
+      "messages_today": {
+        "name": "Nachrichten heute"
+      },
+      "tokens_today": {
+        "name": "Tokens heute"
+      },
+      "disk_usage": {
+        "name": "Host-Festplattenbelegung"
+      },
+      "disk_free_gb": {
+        "name": "Freier Host-Speicher"
+      },
+      "latency_p95_ms": {
+        "name": "Antwortzeit P95"
+      },
+      "active_runs": {
+        "name": "Aktive Hintergrund-Läufe"
+      },
+      "toolsets_count": {
+        "name": "Aktive Toolsets"
+      },
+      "latest_job_status": {
+        "name": "Letzte Aufgabe"
+      },
+      "readiness": {
+        "name": "Gateway-Betriebsbereitschaft"
+      },
+      "connected_platforms": {
+        "name": "Verbundene Plattformen"
+      },
+      "version": {
+        "name": "Version"
+      },
+      "automation_suggestions": {
+        "name": "Automations-Vorschläge"
+      }
     },
     "binary_sensor": {
-      "connectivity": { "name": "Gateway-Konnektivität" },
-      "problem": { "name": "Gateway-Problem" },
-      "busy": { "name": "Gateway beschäftigt" },
-      "telegram_connected": { "name": "Telegram-Adapter" },
-      "teams_connected": { "name": "Teams-Adapter" },
-      "webhook_connected": { "name": "Webhook-Adapter" },
-      "homeassistant_connected": { "name": "Home Assistant-Konnektor" },
-      "storage_problem": { "name": "Speicher-Problem" }
+      "connectivity": {
+        "name": "Gateway-Konnektivität"
+      },
+      "problem": {
+        "name": "Gateway-Problem"
+      },
+      "busy": {
+        "name": "Gateway beschäftigt"
+      },
+      "telegram_connected": {
+        "name": "Telegram-Adapter"
+      },
+      "teams_connected": {
+        "name": "Teams-Adapter"
+      },
+      "webhook_connected": {
+        "name": "Webhook-Adapter"
+      },
+      "homeassistant_connected": {
+        "name": "Home Assistant-Konnektor"
+      },
+      "storage_problem": {
+        "name": "Speicher-Problem"
+      }
     },
     "button": {
-      "refresh_gateway": { "name": "Gateway aktualisieren" },
-      "check_health": { "name": "Zustand prüfen" }
+      "refresh_gateway": {
+        "name": "Gateway aktualisieren"
+      },
+      "check_health": {
+        "name": "Zustand prüfen"
+      }
     },
     "select": {
-      "chat_model": { "name": "Konversations-Modell" },
-      "ai_task_model": { "name": "KI-Aufgaben-Modell" }
+      "chat_model": {
+        "name": "Konversations-Modell"
+      },
+      "ai_task_model": {
+        "name": "KI-Aufgaben-Modell"
+      }
     },
     "switch": {
-      "autonomous_execution": { "name": "Autonome Ausführung" },
-      "telemetry": { "name": "Telemetrie-Erfassung" }
+      "autonomous_execution": {
+        "name": "Autonome Ausführung"
+      },
+      "telemetry": {
+        "name": "Telemetrie-Erfassung"
+      }
     },
     "conversation": {
-      "assist": { "name": "Assist" }
+      "assist": {
+        "name": "Assist"
+      }
     },
     "ai_task": {
-      "task_engine": { "name": "Aufgaben-Engine" }
+      "task_engine": {
+        "name": "Aufgaben-Engine"
+      }
     }
   },
   "services": {

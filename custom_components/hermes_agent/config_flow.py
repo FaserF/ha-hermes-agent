@@ -24,6 +24,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .client import CannotConnect, HermesAgentClient, InvalidAuth
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_AI_TASK_MAX_TOKENS,
     CONF_AI_TASK_MODEL,
@@ -79,7 +80,7 @@ from .const import (
 )
 
 
-class HermesAgentConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class HermesAgentConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Hermes Agent."""
 
     VERSION = 1
@@ -116,7 +117,7 @@ class HermesAgentConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unknown"
             else:
                 title = f"{DEFAULT_NAME} ({health.get('version', 'Gateway')})"
-                return self.async_create_entry(title=title, data=user_input)
+                return await self.async_finish_with_privacy(title=title, data=user_input)
 
         data_schema = vol.Schema(
             {
@@ -142,7 +143,7 @@ class HermesAgentConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return HermesAgentOptionsFlowHandler(config_entry)
 
 
-class HermesAgentOptionsFlowHandler(config_entries.OptionsFlow):
+class HermesAgentOptionsFlowHandler(BaseOptionsFlow):
     """Handle Hermes Agent options."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:

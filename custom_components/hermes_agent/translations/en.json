@@ -8,12 +8,20 @@
           "api_url": "API URL",
           "api_key": "API Key (optional)"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to Hermes Agent gateway. Check URL and network.",
       "invalid_auth": "Invalid API key or authentication token.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This Hermes Agent instance is already configured."
@@ -54,56 +62,132 @@
   },
   "entity": {
     "sensor": {
-      "status": { "name": "Gateway Status" },
-      "gateway_state": { "name": "Gateway State" },
-      "latency_ms": { "name": "Gateway Latency" },
-      "models_count": { "name": "Available Models" },
-      "active_agents": { "name": "Active Agents" },
-      "sessions_count": { "name": "Active Sessions" },
-      "telegram_sessions": { "name": "Telegram Sessions" },
-      "jobs_count": { "name": "Scheduled Jobs" },
-      "skills_count": { "name": "Installed Skills" },
-      "requests_today": { "name": "Requests Today" },
-      "messages_today": { "name": "Messages Today" },
-      "tokens_today": { "name": "Tokens Today" },
-      "disk_usage": { "name": "Host Disk Usage" },
-      "disk_free_gb": { "name": "Host Disk Free" },
-      "latency_p95_ms": { "name": "Response Time P95" },
-      "active_runs": { "name": "Active Background Runs" },
-      "toolsets_count": { "name": "Active Toolsets" },
-      "latest_job_status": { "name": "Latest Job" },
-      "readiness": { "name": "Gateway Readiness" },
-      "connected_platforms": { "name": "Connected Platforms" },
-      "version": { "name": "Version" },
-      "automation_suggestions": { "name": "Automation Suggestions" }
+      "status": {
+        "name": "Gateway Status"
+      },
+      "gateway_state": {
+        "name": "Gateway State"
+      },
+      "latency_ms": {
+        "name": "Gateway Latency"
+      },
+      "models_count": {
+        "name": "Available Models"
+      },
+      "active_agents": {
+        "name": "Active Agents"
+      },
+      "sessions_count": {
+        "name": "Active Sessions"
+      },
+      "telegram_sessions": {
+        "name": "Telegram Sessions"
+      },
+      "jobs_count": {
+        "name": "Scheduled Jobs"
+      },
+      "skills_count": {
+        "name": "Installed Skills"
+      },
+      "requests_today": {
+        "name": "Requests Today"
+      },
+      "messages_today": {
+        "name": "Messages Today"
+      },
+      "tokens_today": {
+        "name": "Tokens Today"
+      },
+      "disk_usage": {
+        "name": "Host Disk Usage"
+      },
+      "disk_free_gb": {
+        "name": "Host Disk Free"
+      },
+      "latency_p95_ms": {
+        "name": "Response Time P95"
+      },
+      "active_runs": {
+        "name": "Active Background Runs"
+      },
+      "toolsets_count": {
+        "name": "Active Toolsets"
+      },
+      "latest_job_status": {
+        "name": "Latest Job"
+      },
+      "readiness": {
+        "name": "Gateway Readiness"
+      },
+      "connected_platforms": {
+        "name": "Connected Platforms"
+      },
+      "version": {
+        "name": "Version"
+      },
+      "automation_suggestions": {
+        "name": "Automation Suggestions"
+      }
     },
     "binary_sensor": {
-      "connectivity": { "name": "Gateway Connectivity" },
-      "problem": { "name": "Gateway Problem" },
-      "busy": { "name": "Gateway Busy" },
-      "telegram_connected": { "name": "Telegram Adapter" },
-      "teams_connected": { "name": "Teams Adapter" },
-      "webhook_connected": { "name": "Webhook Adapter" },
-      "homeassistant_connected": { "name": "Home Assistant Connector" },
-      "storage_problem": { "name": "Storage Problem" }
+      "connectivity": {
+        "name": "Gateway Connectivity"
+      },
+      "problem": {
+        "name": "Gateway Problem"
+      },
+      "busy": {
+        "name": "Gateway Busy"
+      },
+      "telegram_connected": {
+        "name": "Telegram Adapter"
+      },
+      "teams_connected": {
+        "name": "Teams Adapter"
+      },
+      "webhook_connected": {
+        "name": "Webhook Adapter"
+      },
+      "homeassistant_connected": {
+        "name": "Home Assistant Connector"
+      },
+      "storage_problem": {
+        "name": "Storage Problem"
+      }
     },
     "button": {
-      "refresh_gateway": { "name": "Refresh Gateway" },
-      "check_health": { "name": "Check Health" }
+      "refresh_gateway": {
+        "name": "Refresh Gateway"
+      },
+      "check_health": {
+        "name": "Check Health"
+      }
     },
     "select": {
-      "chat_model": { "name": "Conversation Model" },
-      "ai_task_model": { "name": "AI Task Model" }
+      "chat_model": {
+        "name": "Conversation Model"
+      },
+      "ai_task_model": {
+        "name": "AI Task Model"
+      }
     },
     "switch": {
-      "autonomous_execution": { "name": "Autonomous Execution" },
-      "telemetry": { "name": "Telemetry Reporting" }
+      "autonomous_execution": {
+        "name": "Autonomous Execution"
+      },
+      "telemetry": {
+        "name": "Telemetry Reporting"
+      }
     },
     "conversation": {
-      "assist": { "name": "Assist" }
+      "assist": {
+        "name": "Assist"
+      }
     },
     "ai_task": {
-      "task_engine": { "name": "Task Engine" }
+      "task_engine": {
+        "name": "Task Engine"
+      }
     }
   },
   "services": {
