@@ -16,7 +16,8 @@
     "network"
   ],
   "dependencies": [
-    "http"
+    "http",
+    "panel_custom"
   ],
   "documentation": "https://github.com/FaserF/ha-hermes-agent",
   "integration_type": "hub",
