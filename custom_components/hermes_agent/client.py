@@ -422,6 +422,8 @@ class HermesAgentClient:
         input_text: str,
         model: str | None = None,
         session_id: str | None = None,
+        deliver: str | None = None,
+        thread_id: str | None = None,
     ) -> dict[str, Any]:
         """Start a durable background agent run."""
         url = f"{self._v1_url}/runs"
@@ -431,6 +433,10 @@ class HermesAgentClient:
             payload["model"] = model
         if session_id:
             payload["session_id"] = session_id
+        if deliver:
+            payload["deliver"] = deliver
+        if thread_id:
+            payload["thread_id"] = str(thread_id)
 
         try:
             async with asyncio.timeout(self._timeout):
@@ -687,4 +693,52 @@ class HermesAgentClient:
         except aiohttp.ClientError as err:
             raise CannotConnect(
                 f"ClientError sending notification to Hermes Agent: {err}"
+            ) from err
+
+    async def async_run_script(
+        self,
+        mode: str,
+        target: str,
+        args: list[str] | None = None,
+        wait: bool = True,
+        deliver: str = "local",
+        thread_id: str | None = None,
+        timeout: int = 120,
+    ) -> dict[str, Any]:
+        """Execute an allowlisted Hermes script or Oracle VM systemd unit via /api/ha/exec."""
+        url = f"{self._root_url}/api/ha/exec"
+        headers = self._get_headers()
+        payload: dict[str, Any] = {
+            "mode": mode,
+            "target": target,
+            "args": args or [],
+            "wait": bool(wait),
+            "deliver": deliver or "local",
+            "timeout": int(timeout),
+        }
+        if thread_id:
+            payload["thread_id"] = str(thread_id)
+
+        client_timeout = max(float(timeout) + 15.0, 30.0) if wait else 30.0
+        try:
+            async with asyncio.timeout(client_timeout):
+                async with self._session.post(
+                    url, headers=headers, json=payload
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Invalid gateway API key (API_SERVER_KEY)")
+                    if resp.status == 403:
+                        text = await resp.text()
+                        raise HermesAgentError(f"Forbidden exec target {target}: {text}")
+                    if resp.status not in (200, 202):
+                        text = await resp.text()
+                        raise HermesAgentError(
+                            f"HTTP {resp.status} running {mode} {target}: {text}"
+                        )
+                    return await resp.json()
+        except TimeoutError as err:
+            raise CannotConnect(f"Timeout executing {mode} {target}") from err
+        except aiohttp.ClientError as err:
+            raise CannotConnect(
+                f"ClientError executing {mode} {target}: {err}"
             ) from err

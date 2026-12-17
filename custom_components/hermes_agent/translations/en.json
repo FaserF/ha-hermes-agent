@@ -393,6 +393,48 @@
         "session_id": {
           "name": "Session ID",
           "description": "Session to associate with this run."
+        },
+        "deliver": {
+          "name": "Deliver Target",
+          "description": "Optional delivery target (local, telegram, or telegram:<chat_id>)."
+        },
+        "thread_id": {
+          "name": "Thread ID",
+          "description": "Optional Telegram topic/thread ID."
+        }
+      }
+    },
+    "run_script": {
+      "name": "Run Script or Unit",
+      "description": "Execute an allowlisted Hermes script or Oracle VM systemd unit.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Execution target type (hermes_script or systemd_unit)."
+        },
+        "target": {
+          "name": "Target",
+          "description": "Allowlisted script filename or systemd unit name."
+        },
+        "args": {
+          "name": "Arguments",
+          "description": "Optional allowlisted CLI arguments."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Wait for completion or run asynchronously."
+        },
+        "deliver": {
+          "name": "Deliver Target",
+          "description": "Output delivery target (local, telegram, or telegram:<chat_id>)."
+        },
+        "thread_id": {
+          "name": "Thread ID",
+          "description": "Optional Telegram topic/thread ID."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "Timeout in seconds (5-300)."
         }
       }
     },

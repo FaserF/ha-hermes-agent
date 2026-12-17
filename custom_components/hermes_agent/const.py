@@ -95,6 +95,7 @@ SERVICE_ANALYZE_AUTOMATION: Final = "analyze_automation"
 SERVICE_DIAGNOSE_LOGS: Final = "diagnose_logs"
 SERVICE_ANALYZE_CAMERA: Final = "analyze_camera"
 SERVICE_CREATE_SESSION: Final = "create_session"
+SERVICE_RUN_SCRIPT: Final = "run_script"
 
 DATA_SUGGESTIONS_SENSOR: Final = "suggestions_sensor"
 

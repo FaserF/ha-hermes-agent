@@ -48,6 +48,7 @@ from .const import (
     SERVICE_REFRESH_STATUS,
     SERVICE_RESUME_JOB,
     SERVICE_RUN_JOB,
+    SERVICE_RUN_SCRIPT,
     SERVICE_SEND_MESSAGE,
     SERVICE_START_RUN,
     SERVICE_STEER_RUN,
@@ -114,6 +115,24 @@ START_RUN_SCHEMA = vol.Schema(
         vol.Required("input"): cv.string,
         vol.Optional("model"): cv.string,
         vol.Optional("session_id"): cv.string,
+        vol.Optional("deliver"): cv.string,
+        vol.Optional("thread_id"): cv.string,
+    }
+)
+
+RUN_SCRIPT_SCHEMA = vol.Schema(
+    {
+        vol.Required("mode", default="hermes_script"): vol.In(
+            ["hermes_script", "systemd_unit"]
+        ),
+        vol.Required("target"): cv.string,
+        vol.Optional("args"): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional("wait", default=True): cv.boolean,
+        vol.Optional("deliver", default="local"): cv.string,
+        vol.Optional("thread_id"): cv.string,
+        vol.Optional("timeout", default=120): vol.All(
+            vol.Coerce(int), vol.Range(min=5, max=300)
+        ),
     }
 )
 
@@ -383,9 +402,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
             "model", entry.options.get(CONF_AI_TASK_MODEL, DEFAULT_AI_TASK_MODEL)
         )
         session_id = call.data.get("session_id")
+        deliver = call.data.get("deliver")
+        thread_id = call.data.get("thread_id")
         try:
             result = await client.async_start_run(
-                input_text=input_text, model=model, session_id=session_id
+                input_text=input_text,
+                model=model,
+                session_id=session_id,
+                deliver=deliver,
+                thread_id=thread_id,
             )
             return {
                 "run": result,
@@ -395,6 +420,32 @@ def async_setup_services(hass: HomeAssistant) -> None:
         except Exception as err:
             _LOGGER.error("Failed to start run: %s", err)
             raise HomeAssistantError(f"Error starting run: {err}") from err
+
+    async def _handle_run_script(call: ServiceCall) -> ServiceResponse:
+        """Execute an allowlisted Hermes script or Oracle VM systemd unit."""
+        client, _, _, _ = _get_entry_context(hass)
+        mode = call.data["mode"]
+        target = call.data["target"]
+        args = call.data.get("args")
+        wait = bool(call.data.get("wait", True))
+        deliver = str(call.data.get("deliver", "local"))
+        thread_id = call.data.get("thread_id")
+        timeout = int(call.data.get("timeout", 120))
+        try:
+            return await client.async_run_script(
+                mode=mode,
+                target=target,
+                args=args,
+                wait=wait,
+                deliver=deliver,
+                thread_id=thread_id,
+                timeout=timeout,
+            )
+        except Exception as err:
+            _LOGGER.error("Failed to run %s %s: %s", mode, target, err)
+            raise HomeAssistantError(
+                f"Error running {mode} {target}: {err}"
+            ) from err
 
     async def _handle_get_run_status(call: ServiceCall) -> ServiceResponse:
         """Get status of an asynchronous agent run."""
@@ -818,6 +869,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         ),
         (SERVICE_DIAGNOSE_LOGS, _handle_diagnose_logs, DIAGNOSE_LOGS_SCHEMA),
         (SERVICE_ANALYZE_CAMERA, _handle_analyze_camera, ANALYZE_CAMERA_SCHEMA),
+        (SERVICE_RUN_SCRIPT, _handle_run_script, RUN_SCRIPT_SCHEMA),
     ]
 
     for name, handler, schema in service_defs:
@@ -862,6 +914,7 @@ def async_unload_services(hass: HomeAssistant) -> None:
         SERVICE_ANALYZE_AUTOMATION,
         SERVICE_DIAGNOSE_LOGS,
         SERVICE_ANALYZE_CAMERA,
+        SERVICE_RUN_SCRIPT,
     ]:
         if hass.services.has_service(DOMAIN, service):
             hass.services.async_remove(DOMAIN, service)

@@ -320,6 +320,68 @@ start_run:
       required: false
       selector:
         text: {}
+    deliver:
+      description: Optional delivery target (local, telegram, or telegram:<chat_id>).
+      example: "telegram:649657901"
+      required: false
+      selector:
+        text: {}
+    thread_id:
+      description: Optional Telegram topic/thread ID for delivery.
+      example: "305748"
+      required: false
+      selector:
+        text: {}
+
+run_script:
+  description: Execute an allowlisted Hermes script or Oracle VM systemd unit without LLM overhead.
+  fields:
+    mode:
+      description: Execution target type.
+      default: "hermes_script"
+      required: true
+      selector:
+        select:
+          options:
+            - "hermes_script"
+            - "systemd_unit"
+    target:
+      description: Allowlisted script filename or systemd .service unit name.
+      example: "cloud_pool_guard.py"
+      required: true
+      selector:
+        text: {}
+    args:
+      description: Optional allowlisted CLI arguments.
+      required: false
+      selector:
+        object: {}
+    wait:
+      description: Wait for completion (false returns immediately for long-running jobs).
+      default: true
+      required: false
+      selector:
+        boolean: {}
+    deliver:
+      description: Output delivery target (local, telegram, or telegram:<chat_id>).
+      default: "local"
+      required: false
+      selector:
+        text: {}
+    thread_id:
+      description: Optional Telegram topic/thread ID for delivery.
+      required: false
+      selector:
+        text: {}
+    timeout:
+      description: Execution timeout in seconds (5-300).
+      default: 120
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 300
+          mode: box
 
 get_run_status:
   description: Retrieve status and outputs of an asynchronous agent run.
