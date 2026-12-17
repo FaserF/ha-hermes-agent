@@ -28,3 +28,7 @@ permissions:
     - resolve
     - autofix
     - pause
+
+frontend:
+  enabled: true
+  mode: ha-panel
