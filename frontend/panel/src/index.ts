@@ -33,7 +33,7 @@ import {
   renderStatusPill,
   renderToast,
   submitIntegrationOptionsFlow,
-} from "../../shared/ha-ui";
+} from "@faserf/ha-ui";
 import type { HassLike, HermesSnapshot } from "../../shared/types";
 
 type TabId = "chat" | "overview" | "jobs" | "system";
