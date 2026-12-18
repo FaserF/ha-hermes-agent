@@ -396,7 +396,7 @@
         },
         "deliver": {
           "name": "Deliver Target",
-          "description": "Optional delivery target (local, telegram, or telegram:<chat_id>)."
+          "description": "Optional delivery target (local, telegram, or telegram:{chat_id})."
         },
         "thread_id": {
           "name": "Thread ID",
@@ -426,7 +426,7 @@
         },
         "deliver": {
           "name": "Deliver Target",
-          "description": "Output delivery target (local, telegram, or telegram:<chat_id>)."
+          "description": "Output delivery target (local, telegram, or telegram:{chat_id})."
         },
         "thread_id": {
           "name": "Thread ID",
