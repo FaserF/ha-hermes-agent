@@ -57,7 +57,7 @@ except ImportError:  # Standalone / test environments without Home Assistant ins
     class _FallbackNumberSelectorMode:
         BOX = "box"
 
-    config_entries = _FallbackConfigEntries()  # type: ignore[assignment]
+    config_entries = _FallbackConfigEntries()  # type: ignore[assignment,misc]
     BooleanSelector = _FallbackSelector  # type: ignore[assignment,misc]
     NumberSelector = _FallbackSelector  # type: ignore[assignment,misc]
     NumberSelectorConfig = dict  # type: ignore[assignment,misc]
