@@ -40,15 +40,6 @@ Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamless
 
 ---
 
-## 🧭 Quick Links
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [✨ Features](#-key-features--platforms) | [📦 Installation](#-installation) | [⚙️ Configuration](#️-configuration) | [🛡️ Security](SECURITY.md) |
-| [🧱 Services](#-custom-services) | [📊 Diagnostics](#-diagnostics--troubleshooting) | [🧑‍💻 Development](AGENTS.MD) | [💖 Sponsors](.github/FUNDING.yml) |
-
----
-
 ## 🌟 Key Features & Platforms
 
 ### 1. 🗣️ Assist Voice & Conversation Agent (`conversation.hermes_agent_*`)
@@ -182,11 +173,6 @@ pytest tests/ -v
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
 
 ---
-
-## 📄 License & Credits
-
-Distributed under the **MIT License**. Created by [FaserF](https://github.com/FaserF).
-Logo and branding assets property of [Nous Research](https://github.com/NousResearch/hermes-agent).
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
