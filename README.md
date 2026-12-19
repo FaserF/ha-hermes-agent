@@ -1,5 +1,11 @@
 <!-- readme:header-start -->
-# ha-hermes-agent
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Hermes%20Agent&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Homeassistant%20custom%20integration%20to%20integrate%20your%20Hermes%20Agent%20instance&descAlignY=68&descSize=18" alt="Hermes Agent Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+# Hermes Agent
 
 <!-- ha-marketplace:exclude-start -->
 [![CI](https://github.com/FaserF/ha-hermes-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-hermes-agent/actions/workflows/ci.yml)
@@ -8,26 +14,28 @@
 [![License](https://img.shields.io/github/license/FaserF/ha-hermes-agent.svg?style=flat-square)](LICENSE)
 [![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-hermes-agent&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hermes_agent)
+[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-hermes-agent/)
 <!-- ha-marketplace:exclude-end -->
+
+Homeassistant custom integration to integrate your Hermes Agent instance
 
 ## 🧭 Quick Links
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Repository](https://github.com/FaserF/ha-hermes-agent) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-hermes-agent/issues) |
-| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+| [📖 Docs](https://faserf.github.io/ha-hermes-agent/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-hermes-agent/issues) |
+| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
+<!-- readme:docs-start -->
+## 📖 Documentation & Guides
+
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-hermes-agent/](https://faserf.github.io/ha-hermes-agent/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+
+[🛡️ Security](https://faserf.github.io/ha-hermes-agent/security/)
+<!-- readme:docs-end -->
+
 <!-- readme:custom-start -->
-﻿<p align="center">
-  <img src="https://raw.githubusercontent.com/FaserF/ha-hermes-agent/main/custom_components/hermes_agent/brand/logo.png" alt="Hermes Agent Logo" width="360">
-</p>
-
-# Hermes Agent for Home Assistant
-
-<!-- ha-marketplace:exclude-start -->
-<!-- ha-marketplace:exclude-end -->
-
 Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamlessly connects Home Assistant to your local or remote Hermes Agent instance, providing autonomous tool calling, multi-agent reasoning, voice conversation pipelines, scheduled jobs monitoring, multi-channel platform adapters (Telegram, Teams), and comprehensive system telemetry.
 
 ---
@@ -192,6 +200,8 @@ Logo and branding assets property of [Nous Research](https://github.com/NousRese
 3. Download the integration and restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add Integration** (`hermes_agent`).
 
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+
 <!-- ha-marketplace:exclude-end -->
 <!-- readme:install-end -->
 
@@ -206,6 +216,8 @@ Logo and branding assets property of [Nous Research](https://github.com/NousRese
 [![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
 
 </div>
+
+More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
