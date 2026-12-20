@@ -17,15 +17,21 @@ from custom_components.hermes_agent.services import async_setup_services
 async def test_client_run_script_posts_to_ha_exec():
     mock_resp = AsyncMock()
     mock_resp.status = 200
-    mock_resp.json = AsyncMock(return_value={"exec_id": "abc", "status": "completed", "exit_code": 0})
+    mock_resp.json = AsyncMock(
+        return_value={"exec_id": "abc", "status": "completed", "exit_code": 0}
+    )
     mock_resp.__aenter__ = AsyncMock(return_value=mock_resp)
     mock_resp.__aexit__ = AsyncMock(return_value=False)
 
     mock_session = MagicMock()
     mock_session.post = MagicMock(return_value=mock_resp)
 
-    client = HermesAgentClient(mock_session, "https://hermes.tailnet.fabiseitz.de", api_key="k")
-    res = await client.async_run_script("hermes_script", "cloud_pool_guard.py", deliver="telegram")
+    client = HermesAgentClient(
+        mock_session, "https://hermes.tailnet.fabiseitz.de", api_key="k"
+    )
+    res = await client.async_run_script(
+        "hermes_script", "cloud_pool_guard.py", deliver="telegram"
+    )
     assert res["exit_code"] == 0
     call_kwargs = mock_session.post.call_args
     assert call_kwargs.args[0] == "https://hermes.tailnet.fabiseitz.de/api/ha/exec"
@@ -44,7 +50,9 @@ async def test_client_run_script_raises_on_403():
     mock_session = MagicMock()
     mock_session.post = MagicMock(return_value=mock_resp)
 
-    client = HermesAgentClient(mock_session, "https://hermes.tailnet.fabiseitz.de", api_key="k")
+    client = HermesAgentClient(
+        mock_session, "https://hermes.tailnet.fabiseitz.de", api_key="k"
+    )
     with pytest.raises(HermesAgentError):
         await client.async_run_script("hermes_script", "evil.py")
 
@@ -61,7 +69,9 @@ async def test_services_register_run_script_and_start_run_deliver():
     hass.services.async_register = MagicMock(side_effect=register)
 
     client = MagicMock(spec=HermesAgentClient)
-    client.async_run_script = AsyncMock(return_value={"status": "completed", "exit_code": 0})
+    client.async_run_script = AsyncMock(
+        return_value={"status": "completed", "exit_code": 0}
+    )
     client.async_start_run = AsyncMock(return_value={"id": "run_1", "status": "queued"})
 
     entry = MagicMock()
@@ -80,7 +90,11 @@ async def test_services_register_run_script_and_start_run_deliver():
     client.async_run_script.assert_awaited_once()
 
     call2 = MagicMock()
-    call2.data = {"input": "Check health", "deliver": "telegram:649657901", "thread_id": "305748"}
+    call2.data = {
+        "input": "Check health",
+        "deliver": "telegram:649657901",
+        "thread_id": "305748",
+    }
     res2 = await services[(DOMAIN, SERVICE_START_RUN)](call2)
     assert res2["run_id"] == "run_1"
     assert client.async_start_run.call_args.kwargs["deliver"] == "telegram:649657901"

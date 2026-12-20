@@ -131,7 +131,7 @@ def async_register_job_crud_services(hass: HomeAssistant) -> None:
         data = _get_primary_entry_data(hass)
         client: HermesAgentClient = data[DATA_CLIENT]
         jobs = await client.async_get_jobs()
-        return {"count": len(jobs), "jobs": jobs}
+        return {"count": len(jobs), "jobs": list(jobs)}  # type: ignore[dict-item]
 
     registrations = (
         (SERVICE_CREATE_JOB, _handle_create_job, CREATE_JOB_SCHEMA),

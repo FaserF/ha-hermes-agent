@@ -130,6 +130,12 @@
       },
       "automation_suggestions": {
         "name": "Automations-Vorschläge"
+      },
+      "next_scheduled_job": {
+        "name": "Nächster geplanter Job"
+      },
+      "pending_approvals": {
+        "name": "Ausstehende Freigaben"
       }
     },
     "binary_sensor": {
@@ -190,6 +196,11 @@
     "ai_task": {
       "task_engine": {
         "name": "Aufgaben-Engine"
+      }
+    },
+    "calendar": {
+      "jobs_calendar": {
+        "name": "Geplante Jobs"
       }
     }
   },

@@ -26,6 +26,10 @@ from custom_components.hermes_agent.jobs_service import (
     async_unload_job_crud_services,
     read_omniroute_briefing,
 )
+from custom_components.hermes_agent.sensor import (
+    _format_jobs_extra,
+    _next_scheduled_job,
+)
 
 
 def test_parse_job_event_skips_paused_and_invalid() -> None:
@@ -162,3 +166,36 @@ async def test_register_and_invoke_job_crud_services() -> None:
 
     async_unload_job_crud_services(hass)
     assert not handlers
+
+
+def test_jobs_summary_truncation_and_next_scheduled_job() -> None:
+    many = [
+        {
+            "id": f"j{i}",
+            "name": f"Job {i}",
+            "schedule": "0 * * * *",
+            "next_run": f"2026-12-21T{i % 24:02d}:00:00Z",
+        }
+        for i in range(30)
+    ]
+    extra = _format_jobs_extra(many)
+    assert extra["jobs_total"] == 30
+    assert len(extra["jobs_summary"]) == 25
+    assert extra["jobs_truncated"] is True
+
+    assert _next_scheduled_job([]) == "None"
+    assert (
+        _next_scheduled_job(
+            [
+                {
+                    "id": "a",
+                    "name": "Paused",
+                    "paused": True,
+                    "next_run": "2026-12-20T01:00:00Z",
+                },
+                {"id": "b", "name": "Later", "next_run": "2026-12-22T10:00:00Z"},
+                {"id": "c", "name": "Soonest", "next_run": "2026-12-21T06:00:00Z"},
+            ]
+        )
+        == "Soonest"
+    )
