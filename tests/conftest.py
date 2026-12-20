@@ -264,9 +264,9 @@ mock_submodule("homeassistant.components.calendar")
 mock_submodule("faserf_ha_templates")
 mock_submodule("faserf_ha_templates.panel_loader")
 mock_submodule("faserf_ha_templates.config_flow_base")
-sys.modules["faserf_ha_templates.panel_loader"].async_setup_ha_panel_frontend = AsyncMock(
-    return_value=lambda: None
-)
+sys.modules[
+    "faserf_ha_templates.panel_loader"
+].async_setup_ha_panel_frontend = AsyncMock(return_value=lambda: None)
 
 
 @dataclass
