@@ -85,6 +85,11 @@ class HermesAgentConversationEntity(
         self.history: dict[str, list[dict[str, Any]]] = {}
 
     @property
+    def available(self) -> bool:
+        """Keep conversation agent available even if periodic polling hiccups."""
+        return True
+
+    @property
     def supported_languages(self) -> list[str]:
         """Return supported languages."""
         return ["*"]

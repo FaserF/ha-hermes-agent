@@ -8,9 +8,22 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+try:
+    from homeassistant.components.ai_task import AITaskEntity as _BaseAITaskEntity
+    from homeassistant.components.ai_task import (
+        AITaskEntityFeature,
+        GenDataTask,
+        GenDataTaskResult,
+    )
+except (ImportError, AttributeError):
+    from homeassistant.helpers.entity import Entity as _BaseAITaskEntity  # type: ignore[assignment]
+
+    AITaskEntityFeature = None  # type: ignore[assignment]
+    GenDataTask = Any  # type: ignore[assignment,misc]
+    GenDataTaskResult = Any  # type: ignore[assignment,misc]
 
 from .client import HermesAgentClient
 from .const import (
@@ -45,7 +58,7 @@ async def async_setup_entry(
 
 
 class HermesAgentAITaskEntity(
-    CoordinatorEntity[HermesAgentDataUpdateCoordinator], Entity
+    CoordinatorEntity[HermesAgentDataUpdateCoordinator], _BaseAITaskEntity
 ):
     """Hermes Agent AI Task entity for smart home reasoning and generative workflows."""
 
@@ -81,6 +94,11 @@ class HermesAgentAITaskEntity(
             )
         except (ImportError, AttributeError):
             self._attr_supported_features = 5
+
+    @property
+    def available(self) -> bool:
+        """Keep AI task entity available even if periodic polling hiccups."""
+        return True
 
     @property
     def state(self) -> str:
@@ -171,3 +189,20 @@ class HermesAgentAITaskEntity(
             self.async_write_ha_state()
             LOGGER.error("AI Task execution failed: %s", err)
             raise
+
+    async def _async_generate_data(
+        self, task: GenDataTask, chat_log: Any
+    ) -> GenDataTaskResult:
+        """Handle Home Assistant native ai_task.generate_data calls."""
+        instructions = getattr(task, "instructions", "") or ""
+        if not instructions and hasattr(chat_log, "content") and chat_log.content:
+            parts = [
+                str(getattr(item, "content", ""))
+                for item in chat_log.content
+                if getattr(item, "role", "") == "user" and getattr(item, "content", "")
+            ]
+            instructions = "\n".join(parts)
+        result = await self.async_execute_task(prompt=instructions)
+        content = str(result.get("response") or "")
+        cid = getattr(chat_log, "conversation_id", None) or f"{self.entry.entry_id}_task"
+        return GenDataTaskResult(conversation_id=cid, data=content)
