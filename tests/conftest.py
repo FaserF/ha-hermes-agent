@@ -260,6 +260,32 @@ mock_submodule("homeassistant.components.conversation")
 mock_submodule("homeassistant.components.notify")
 mock_submodule("homeassistant.helpers.device_registry")
 mock_submodule("homeassistant.helpers.entity_registry")
+mock_submodule("homeassistant.components.calendar")
+mock_submodule("faserf_ha_templates")
+mock_submodule("faserf_ha_templates.panel_loader")
+mock_submodule("faserf_ha_templates.config_flow_base")
+sys.modules[
+    "faserf_ha_templates.panel_loader"
+].async_setup_ha_panel_frontend = AsyncMock(return_value=lambda: None)
+
+
+@dataclass
+class MockCalendarEvent:
+    """Lightweight CalendarEvent mock."""
+
+    summary: str
+    start: Any
+    end: Any
+    description: str | None = None
+    uid: str | None = None
+
+
+class MockCalendarEntity(MockEntity):
+    """Lightweight CalendarEntity mock."""
+
+
+sys.modules["homeassistant.components.calendar"].CalendarEvent = MockCalendarEvent
+sys.modules["homeassistant.components.calendar"].CalendarEntity = MockCalendarEntity
 
 # Assign standard attributes
 ha_const = sys.modules["homeassistant.const"]
@@ -271,6 +297,7 @@ ha_const.Platform = types.SimpleNamespace(
     SELECT="select",
     SWITCH="switch",
     NOTIFY="notify",
+    CALENDAR="calendar",
 )
 ha_const.CONF_NAME = "name"
 ha_const.EntityCategory = types.SimpleNamespace(

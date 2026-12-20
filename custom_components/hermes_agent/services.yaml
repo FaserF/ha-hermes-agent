@@ -465,3 +465,81 @@ delete_session:
       selector:
         text: {}
 
+
+create_job:
+  description: Create a new scheduled Cron job in Hermes Agent.
+  fields:
+    name:
+      description: Human-readable job name.
+      required: true
+      selector:
+        text: {}
+    schedule:
+      description: Cron expression (e.g. "0 7 * * *").
+      required: true
+      selector:
+        text: {}
+    prompt:
+      description: Prompt executed on each scheduled run.
+      required: true
+      selector:
+        text:
+          multiline: true
+    enabled:
+      description: Whether the job starts enabled.
+      default: true
+      required: false
+      selector:
+        boolean: {}
+    channel:
+      description: Optional delivery channel.
+      required: false
+      selector:
+        text: {}
+    model:
+      description: Optional model or cascade override.
+      required: false
+      selector:
+        text: {}
+
+update_job:
+  description: Update an existing scheduled Cron job in Hermes Agent.
+  fields:
+    job_id:
+      description: Identifier of the job to update.
+      required: true
+      selector:
+        text: {}
+    name:
+      description: Updated job name.
+      required: false
+      selector:
+        text: {}
+    schedule:
+      description: Updated Cron expression.
+      required: false
+      selector:
+        text: {}
+    prompt:
+      description: Updated prompt.
+      required: false
+      selector:
+        text:
+          multiline: true
+    enabled:
+      description: Enable or disable the job.
+      required: false
+      selector:
+        boolean: {}
+
+delete_job:
+  description: Delete a scheduled Cron job from Hermes Agent.
+  fields:
+    job_id:
+      description: Identifier of the job to delete.
+      required: true
+      selector:
+        text: {}
+
+list_jobs:
+  description: List all scheduled Cron jobs and their next run timestamps.

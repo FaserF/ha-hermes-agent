@@ -72,6 +72,7 @@ PLATFORMS: Final[list[Platform | str]] = [
     Platform.NOTIFY,
     Platform.SELECT,
     Platform.SWITCH,
+    Platform.CALENDAR,
     PLATFORM_AI_TASK,
 ]
 
@@ -96,6 +97,21 @@ SERVICE_DIAGNOSE_LOGS: Final = "diagnose_logs"
 SERVICE_ANALYZE_CAMERA: Final = "analyze_camera"
 SERVICE_CREATE_SESSION: Final = "create_session"
 SERVICE_RUN_SCRIPT: Final = "run_script"
+SERVICE_CREATE_JOB: Final = "create_job"
+SERVICE_UPDATE_JOB: Final = "update_job"
+SERVICE_DELETE_JOB: Final = "delete_job"
+SERVICE_LIST_JOBS: Final = "list_jobs"
+
+# Panel, PWA & OmniRoute Synergy options
+CONF_SHOW_IN_SIDEBAR: Final = "show_in_sidebar"
+CONF_ENABLE_PWA_MANIFEST: Final = "enable_pwa_manifest"
+CONF_OMNIROUTE_INTEGRATION: Final = "omniroute_integration"
+CONF_HUB_FLEET_URL: Final = "hub_fleet_url"
+
+DEFAULT_SHOW_IN_SIDEBAR: Final = True
+DEFAULT_ENABLE_PWA_MANIFEST: Final = True
+DEFAULT_OMNIROUTE_INTEGRATION: Final = "auto"
+DEFAULT_HUB_FLEET_URL: Final = ""
 
 DATA_SUGGESTIONS_SENSOR: Final = "suggestions_sensor"
 

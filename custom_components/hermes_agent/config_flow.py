@@ -117,7 +117,9 @@ class HermesAgentConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 errors["base"] = "unknown"
             else:
                 title = f"{DEFAULT_NAME} ({health.get('version', 'Gateway')})"
-                return await self.async_finish_with_privacy(title=title, data=user_input)
+                return await self.async_finish_with_privacy(
+                    title=title, data=user_input
+                )
 
         data_schema = vol.Schema(
             {

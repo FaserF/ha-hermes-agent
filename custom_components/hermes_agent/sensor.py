@@ -23,6 +23,51 @@ from .coordinator import HermesAgentDataUpdateCoordinator
 from .helpers import get_device_info
 
 _MAX_MODELS_ATTR_BYTES = 8192
+_MAX_JOBS_ATTR_COUNT = 25
+
+
+def _format_jobs_extra(jobs: Any) -> dict[str, Any]:
+    """Build bounded job summary list staying safely under HA's 16 KB recorder limit."""
+    if not isinstance(jobs, list):
+        return {"jobs_summary": [], "jobs_total": 0}
+    summary: list[dict[str, Any]] = []
+    for job in jobs[:_MAX_JOBS_ATTR_COUNT]:
+        if not isinstance(job, dict):
+            continue
+        summary.append(
+            {
+                "id": job.get("id"),
+                "name": str(job.get("name") or job.get("id") or "")[:64],
+                "schedule": job.get("schedule") or job.get("cron"),
+                "enabled": job.get("enabled", not bool(job.get("paused"))),
+                "next_run": job.get("next_run")
+                or job.get("next_run_at")
+                or job.get("nextRun"),
+            }
+        )
+    result: dict[str, Any] = {"jobs_summary": summary, "jobs_total": len(jobs)}
+    if len(jobs) > _MAX_JOBS_ATTR_COUNT:
+        result["jobs_truncated"] = True
+    return result
+
+
+def _next_scheduled_job(jobs: Any) -> str:
+    """Return the name of the soonest enabled scheduled job, or 'None'."""
+    if not isinstance(jobs, list):
+        return "None"
+    candidates: list[tuple[str, str]] = []
+    for job in jobs:
+        if not isinstance(job, dict):
+            continue
+        if job.get("paused") is True or job.get("enabled") is False:
+            continue
+        ts = job.get("next_run") or job.get("next_run_at") or job.get("nextRun")
+        if isinstance(ts, str) and ts:
+            candidates.append((ts, str(job.get("name") or job.get("id") or "Job")))
+    if not candidates:
+        return "None"
+    candidates.sort(key=lambda pair: pair[0])
+    return candidates[0][1]
 
 
 def _format_models_extra(models: Any) -> dict[str, Any]:
@@ -128,6 +173,31 @@ SENSOR_DESCRIPTIONS: tuple[HermesAgentSensorEntityDescription, ...] = (
         icon="mdi:calendar-clock",
         state_class=SensorStateClass.TOTAL,
         value_fn=lambda data: data.get("jobs_count", 0),
+        extra_fn=lambda data: _format_jobs_extra(data.get("jobs", [])),
+    ),
+    HermesAgentSensorEntityDescription(
+        key="next_scheduled_job",
+        name="Next Scheduled Job",
+        translation_key="next_scheduled_job",
+        icon="mdi:calendar-clock-outline",
+        value_fn=lambda data: _next_scheduled_job(data.get("jobs", [])),
+    ),
+    HermesAgentSensorEntityDescription(
+        key="pending_approvals",
+        name="Pending Approvals",
+        translation_key="pending_approvals",
+        icon="mdi:shield-check-outline",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: (
+            len(data.get("pending_approvals") or [])
+            if isinstance(data.get("pending_approvals"), list)
+            else int(data.get("pending_approvals") or 0)
+        ),
+        extra_fn=lambda data: {
+            "approvals": (data.get("pending_approvals") or [])[:15]
+            if isinstance(data.get("pending_approvals"), list)
+            else []
+        },
     ),
     HermesAgentSensorEntityDescription(
         key="skills_count",

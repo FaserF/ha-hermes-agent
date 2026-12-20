@@ -20,6 +20,10 @@ from .const import (
 from .coordinator import HermesAgentDataUpdateCoordinator
 from .frontend import async_setup_frontend
 from .helpers import set_integration_version
+from .jobs_service import (
+    async_register_job_crud_services,
+    async_unload_job_crud_services,
+)
 from .llm_api import async_setup_llm_api
 from .services import async_setup_services, async_unload_services
 from .ws_api import async_setup_ws_api
@@ -29,6 +33,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up Hermes Agent integration services."""
     hass.data.setdefault(DOMAIN, {})
     async_setup_services(hass)
+    async_register_job_crud_services(hass)
     async_setup_ws_api(hass)
     return True
 
@@ -71,6 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     }
 
     async_setup_services(hass)
+    async_register_job_crud_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(await async_setup_frontend(hass))
@@ -93,6 +99,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         if not hass.data[DOMAIN]:
             async_unload_services(hass)
+            async_unload_job_crud_services(hass)
     return unload_ok
 
 

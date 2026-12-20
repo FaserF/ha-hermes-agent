@@ -443,9 +443,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
         except Exception as err:
             _LOGGER.error("Failed to run %s %s: %s", mode, target, err)
-            raise HomeAssistantError(
-                f"Error running {mode} {target}: {err}"
-            ) from err
+            raise HomeAssistantError(f"Error running {mode} {target}: {err}") from err
 
     async def _handle_get_run_status(call: ServiceCall) -> ServiceResponse:
         """Get status of an asynchronous agent run."""
