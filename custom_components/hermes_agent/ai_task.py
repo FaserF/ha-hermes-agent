@@ -109,7 +109,7 @@ class HermesAgentAITaskEntity(
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes."""
         options = self.entry.options
-        return {
+        raw = {
             "model": options.get(CONF_AI_TASK_MODEL, DEFAULT_AI_TASK_MODEL),
             "temperature": options.get(
                 CONF_AI_TASK_TEMPERATURE, DEFAULT_AI_TASK_TEMPERATURE
@@ -122,6 +122,7 @@ class HermesAgentAITaskEntity(
             "last_model_used": self._last_model_used,
             "last_task_timestamp": self._last_task_timestamp,
         }
+        return {k: v for k, v in raw.items() if v is not None}
 
     async def async_execute_task(
         self,
@@ -204,5 +205,7 @@ class HermesAgentAITaskEntity(
             instructions = "\n".join(parts)
         result = await self.async_execute_task(prompt=instructions)
         content = str(result.get("response") or "")
-        cid = getattr(chat_log, "conversation_id", None) or f"{self.entry.entry_id}_task"
+        cid = (
+            getattr(chat_log, "conversation_id", None) or f"{self.entry.entry_id}_task"
+        )
         return GenDataTaskResult(conversation_id=cid, data=content)
