@@ -729,7 +729,9 @@ class HermesAgentClient:
                         raise InvalidAuth("Invalid gateway API key (API_SERVER_KEY)")
                     if resp.status == 403:
                         text = await resp.text()
-                        raise HermesAgentError(f"Forbidden exec target {target}: {text}")
+                        raise HermesAgentError(
+                            f"Forbidden exec target {target}: {text}"
+                        )
                     if resp.status not in (200, 202):
                         text = await resp.text()
                         raise HermesAgentError(
@@ -742,3 +744,87 @@ class HermesAgentClient:
             raise CannotConnect(
                 f"ClientError executing {mode} {target}: {err}"
             ) from err
+
+    async def async_create_job(
+        self,
+        name: str,
+        schedule: str,
+        prompt: str,
+        *,
+        enabled: bool = True,
+        channel: str | None = None,
+        model: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a new scheduled Cron job in Hermes Agent."""
+        url = f"{self._root_url}/api/jobs"
+        payload: dict[str, Any] = {
+            "name": name,
+            "schedule": schedule,
+            "prompt": prompt,
+            "enabled": enabled,
+        }
+        if channel:
+            payload["channel"] = channel
+        if model:
+            payload["model"] = model
+        try:
+            async with asyncio.timeout(self._timeout):
+                async with self._session.post(
+                    url, headers=self._get_headers(), json=payload
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Invalid authentication token")
+                    if resp.status not in (200, 201):
+                        text = await resp.text()
+                        raise HermesAgentError(
+                            f"HTTP {resp.status} creating job: {text}"
+                        )
+                    return await resp.json()
+        except TimeoutError as err:
+            raise CannotConnect("Timeout creating job") from err
+        except aiohttp.ClientError as err:
+            raise CannotConnect(f"ClientError creating job: {err}") from err
+
+    async def async_update_job(self, job_id: str, **fields: Any) -> dict[str, Any]:
+        """Update an existing scheduled Cron job."""
+        url = f"{self._root_url}/api/jobs/{job_id}"
+        try:
+            async with asyncio.timeout(self._timeout):
+                async with self._session.patch(
+                    url, headers=self._get_headers(), json=fields
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Invalid authentication token")
+                    if resp.status not in (200, 204):
+                        text = await resp.text()
+                        raise HermesAgentError(
+                            f"HTTP {resp.status} updating job {job_id}: {text}"
+                        )
+                    if resp.status == 204:
+                        return {"ok": True, "job_id": job_id}
+                    return await resp.json()
+        except TimeoutError as err:
+            raise CannotConnect(f"Timeout updating job {job_id}") from err
+        except aiohttp.ClientError as err:
+            raise CannotConnect(f"ClientError updating job {job_id}: {err}") from err
+
+    async def async_delete_job(self, job_id: str) -> dict[str, Any]:
+        """Delete a scheduled Cron job."""
+        url = f"{self._root_url}/api/jobs/{job_id}"
+        try:
+            async with asyncio.timeout(self._timeout):
+                async with self._session.delete(
+                    url, headers=self._get_headers()
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Invalid authentication token")
+                    if resp.status not in (200, 204):
+                        text = await resp.text()
+                        raise HermesAgentError(
+                            f"HTTP {resp.status} deleting job {job_id}: {text}"
+                        )
+                    return {"ok": True, "job_id": job_id}
+        except TimeoutError as err:
+            raise CannotConnect(f"Timeout deleting job {job_id}") from err
+        except aiohttp.ClientError as err:
+            raise CannotConnect(f"ClientError deleting job {job_id}: {err}") from err
