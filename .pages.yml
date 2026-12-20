@@ -1,4 +1,6 @@
 type: ha-integration
+eco: ha
+branch: main
 site:
   title: Hermes Agent
 features:

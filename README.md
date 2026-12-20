@@ -24,7 +24,7 @@ Homeassistant custom integration to integrate your Hermes Agent instance
 | | | | |
 | :--- | :--- | :--- | :--- |
 | [📖 Docs](https://faserf.github.io/ha-hermes-agent/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-hermes-agent/issues) |
-| [📦 All HA Projects](https://github.com/FaserF?tab=repositories) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
@@ -32,7 +32,7 @@ Homeassistant custom integration to integrate your Hermes Agent instance
 
 > Browse the interactive documentation UI at **[https://faserf.github.io/ha-hermes-agent/](https://faserf.github.io/ha-hermes-agent/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
-[🛡️ Security](https://faserf.github.io/ha-hermes-agent/security/)
+[🛡️ Security](https://faserf.github.io/ha-hermes-agent/security/) · [📄 Jobs And Pwa](https://faserf.github.io/ha-hermes-agent/jobs-and-pwa/)
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
@@ -186,7 +186,7 @@ pytest tests/ -v
 3. Download the integration and restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add Integration** (`hermes_agent`).
 
-> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://github.com/FaserF?tab=repositories](https://github.com/FaserF?tab=repositories)
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
 
 <!-- ha-marketplace:exclude-end -->
 <!-- readme:install-end -->
