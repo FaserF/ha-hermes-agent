@@ -12,10 +12,10 @@
     "size": "node scripts/check-size.mjs"
   },
   "dependencies": {
-    "@faserf/ha-ui": "^6.2.0",
+    "@faserf/ha-ui": "^7.0.0",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
-    "@faserf/toolchain": "^6.2.0"
+    "@faserf/toolchain": "^7.0.0"
   }
 }
