@@ -14,7 +14,7 @@ from .const import CONF_HUB_FLEET_URL, DOMAIN, LOGGER
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-DEFAULT_HUB_URL = "https://jarvis.tailnet.fabiseitz.de"
+DEFAULT_HUB_URL = ""
 TV_SETTINGS_STORAGE_KEY = f"{DOMAIN}.tv_screensaver_settings"
 TV_SETTINGS_STORAGE_VERSION = 1
 HUB_REQUEST_TIMEOUT = 8.0

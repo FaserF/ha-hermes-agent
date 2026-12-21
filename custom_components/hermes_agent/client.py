@@ -699,20 +699,7 @@ class HermesAgentClient:
                 "Primary /api/ha/notify failed (%s); trying Jarvis Hub failover", err
             )
 
-        failover_url = "http://100.64.0.1:8090/api/ha/notify"
-        try:
-            async with asyncio.timeout(10.0):
-                async with self._session.post(
-                    failover_url, headers=headers, json=payload
-                ) as fb_resp:
-                    if fb_resp.status == 401:
-                        raise InvalidAuth("Invalid failover API key")
-                    if fb_resp.status in (200, 201, 202):
-                        return await fb_resp.json()
-                    fb_text = await fb_resp.text()
-                    raise HermesAgentError(
-                        f"Failover HTTP {fb_resp.status} sending notification: {fb_text}"
-                    )
+        raise primary_error
         except InvalidAuth:
             raise
         except Exception as fb_err:

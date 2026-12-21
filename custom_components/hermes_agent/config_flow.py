@@ -24,7 +24,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .client import CannotConnect, HermesAgentClient, InvalidAuth
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow, build_password_selector, build_url_selector
 from .const import (
     CONF_AI_TASK_MAX_TOKENS,
     CONF_AI_TASK_MODEL,
@@ -132,8 +132,71 @@ class HermesAgentConfigFlow(BaseConfigFlow, domain=DOMAIN):
             }
         )
 
+        return self.async_show_start_screen(data_schema, errors=errors)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Handle reconfiguration of Hermes Agent endpoint."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            api_url = user_input[CONF_API_URL].rstrip("/")
+            api_key = user_input.get(CONF_API_KEY)
+            client = HermesAgentClient(
+                session=aiohttp_client.async_get_clientsession(self.hass),
+                api_url=api_url,
+                api_key=api_key,
+            )
+            try:
+                await client.async_check_health()
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            else:
+                return await self.async_reconfigure_entry(
+                    {CONF_API_URL: api_url, CONF_API_KEY: api_key}
+                )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)): build_url_selector(),
+                vol.Optional(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
+            }
+        )
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(
+        self, entry_data: dict[str, Any]
+    ) -> config_entries.ConfigFlowResult:
+        """Handle reauthentication request."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Confirm updated API key for Hermes Agent."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        if user_input is not None:
+            api_key = user_input.get(CONF_API_KEY)
+            client = HermesAgentClient(
+                session=aiohttp_client.async_get_clientsession(self.hass),
+                api_url=entry.data[CONF_API_URL],
+                api_key=api_key,
+            )
+            try:
+                await client.async_check_health()
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            else:
+                return await self.async_reauth_entry({CONF_API_KEY: api_key})
         return self.async_show_form(
-            step_id="user", data_schema=data_schema, errors=errors
+            step_id="reauth_confirm",
+            data_schema=vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()}),
+            errors=errors,
         )
 
     @staticmethod
