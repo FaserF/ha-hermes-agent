@@ -734,12 +734,6 @@ class HermesAgentClient:
         except Exception as err:
             LOGGER.debug("Briefing context unavailable: %s", err)
         return {}
-        except TimeoutError as err:
-            raise CannotConnect("Timeout sending notification to Hermes Agent") from err
-        except aiohttp.ClientError as err:
-            raise CannotConnect(
-                f"ClientError sending notification to Hermes Agent: {err}"
-            ) from err
 
     async def async_run_script(
         self,
