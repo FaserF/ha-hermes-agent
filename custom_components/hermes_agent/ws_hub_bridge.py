@@ -269,7 +269,9 @@ async def async_get_tv_screensaver_payload(
             existing = _TV_REFRESH_TASKS.get(cache_key)
             if existing is None or existing.done():
                 _TV_REFRESH_TASKS[cache_key] = asyncio.create_task(
-                    _fetch_and_cache_tv_payload(hass, client, settings, cache_key, params)
+                    _fetch_and_cache_tv_payload(
+                        hass, client, settings, cache_key, params
+                    )
                 )
             return out
 
