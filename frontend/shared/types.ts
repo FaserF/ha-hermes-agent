@@ -34,6 +34,8 @@ export interface TvWallpaper {
   url: string;
   title: string;
   source: string;
+  reason?: string;
+  theme?: string;
 }
 
 export interface TvInsightCard {

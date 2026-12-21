@@ -1,14 +1,19 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type {
-  HassLike,
-  TvInsightCard,
-  TvScreensaverPayload,
-  TvScreensaverSettings,
-  TvWallpaper,
-} from "../../shared/types";
+import type { HassLike, TvInsightCard, TvScreensaverPayload, TvScreensaverSettings, TvWallpaper } from "../../shared/types";
+import { tvAmbientStyles } from "./tv-ambient-styles";
+import {
+  SCENARIO_CYCLE,
+  SCENARIO_LABELS,
+  getActiveLights,
+  getActiveMedia,
+  resolveActiveScenario,
+  type ActiveMediaInfo,
+  type TvScenario,
+} from "./tv-ambient-scenarios";
 
 interface TvAmbientConfig {
+  mode?: string;
   weather_entity?: string;
   rain_entity?: string;
   warning_entity?: string;
@@ -18,10 +23,12 @@ interface TvAmbientConfig {
   power_entity?: string;
   media_entities?: string[];
   calendar_entities?: string[];
+  mode_helper_entity?: string;
   wallpaper_interval_sec?: number;
   refresh_sec?: number;
 }
 
+const CACHE_KEY = "hermes_tv_payload_v2";
 const DEFAULT_MEDIA = [
   "media_player.smart_tv_pro",
   "media_player.jellyha_jellyfin_library_browser",
@@ -29,12 +36,7 @@ const DEFAULT_MEDIA = [
   "media_player.kuche_lautsprecher_3",
   "media_player.schlafzimmer_schlafzimmer_audio",
 ];
-const DEFAULT_CALENDARS = [
-  "calendar.familie",
-  "calendar.zorneding",
-  "calendar.dhl_tracking_dhl_lieferungen",
-  "calendar.volleyballtraining",
-];
+const DEFAULT_CALENDARS = ["calendar.familie", "calendar.zorneding", "calendar.dhl_tracking_dhl_lieferungen", "calendar.volleyballtraining"];
 const FALLBACK_BG: TvWallpaper[] = [
   { url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85", title: "Yosemite Valley Mist", source: "Unsplash 4K" },
   { url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85", title: "Alpine Peaks", source: "Unsplash 4K" },
@@ -43,9 +45,19 @@ const FALLBACK_BG: TvWallpaper[] = [
 const COND_MAP: Record<string, [string, string]> = {
   sunny: ["☀️", "Sonnig"], "clear-night": ["🌙", "Sternenklar"], partlycloudy: ["⛅", "Teilw. bewölkt"],
   cloudy: ["☁️", "Bewölkt"], fog: ["🌫️", "Nebel"], rainy: ["🌧️", "Regen"], pouring: ["🌧️", "Starkregen"],
-  snowy: ["🌨️", "Schnee"], lightning: ["⛈️", "Gewitter"], "lightning-rainy": ["⛈️", "Gewitter"],
-  windy: ["💨", "Windig"],
+  snowy: ["🌨️", "Schnee"], lightning: ["⛈️", "Gewitter"], "lightning-rainy": ["⛈️", "Gewitter"], windy: ["💨", "Windig"],
 };
+
+function hideHaChrome(): void {
+  try {
+    const doc = document;
+    if (doc.getElementById("hermes-tv-kiosk-css")) return;
+    const style = doc.createElement("style");
+    style.id = "hermes-tv-kiosk-css";
+    style.textContent = "app-header, ha-top-app-bar-fixed, .header, hui-sections-view::part(header) { display: none !important; height: 0 !important; } body, home-assistant { background: #020617 !important; }";
+    doc.head.appendChild(style);
+  } catch { /* ignore cross-origin */ }
+}
 
 @customElement("hermes-tv-ambient-card")
 export class HermesTvAmbientCard extends LitElement {
@@ -58,68 +70,39 @@ export class HermesTvAmbientCard extends LitElement {
   @state() private _urlA = FALLBACK_BG[0].url;
   @state() private _urlB = "";
   @state() private _deckIdx = 0;
-  @state() private _kpiPage = 0;
+  @state() private _secKpiPage = 0;
   @state() private _shift = { x: 0, y: 0 };
+  @state() private _manualScenario?: string;
 
   private _timers: number[] = [];
   private _loadedOnce = false;
+  private _onCycle = (ev: Event) => {
+    const dir = (ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1;
+    const cur = this._manualScenario && SCENARIO_CYCLE.includes(this._manualScenario as TvScenario)
+      ? SCENARIO_CYCLE.indexOf(this._manualScenario as TvScenario)
+      : -1;
+    const nextIdx = (cur + dir + SCENARIO_CYCLE.length) % SCENARIO_CYCLE.length;
+    this._manualScenario = SCENARIO_CYCLE[nextIdx];
+  };
 
-  static styles = css`
-    :host { display: block; width: 100%; height: 100vh; min-height: 100vh; background: #020617; color: #f8fafc; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    .stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s ease-in-out; will-change: transform, opacity; }
-    .bg.show { opacity: 1; }
-    .bg.kb { animation: kb 32s linear infinite alternate; }
-    @keyframes kb { from { transform: scale(1); } to { transform: scale(1.07); } }
-    .vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,6,23,.62) 0%, rgba(2,6,23,.28) 45%, rgba(2,6,23,.82) 100%); pointer-events: none; }
-    .dim { position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity 1s ease; }
-    .content { position: relative; z-index: 2; height: 100%; box-sizing: border-box; padding: 3.2rem 4rem 2.2rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 2s ease-in-out; }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
-    .clock-wrap { display: flex; align-items: baseline; gap: 0.25rem; line-height: 0.95; }
-    .clock { font-size: clamp(4.2rem, 8.2vw, 7.2rem); font-weight: 800; letter-spacing: -0.04em; text-shadow: 0 6px 28px rgba(0,0,0,.6); }
-    .sec { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 600; color: #cbd5e1; }
-    .date { font-size: clamp(1.2rem, 2vw, 1.75rem); color: #cbd5e1; margin-top: 0.45rem; font-weight: 500; }
-    .weather { text-align: right; max-width: 44%; }
-    .w-main { font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 700; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
-    .w-sub { font-size: clamp(1rem, 1.4vw, 1.25rem); color: #cbd5e1; margin-top: 0.25rem; }
-    .chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.65rem; }
-    .chip { background: rgba(15,23,42,.58); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); padding: 0.35rem 0.75rem; border-radius: 10px; font-size: 0.98rem; color: #e2e8f0; }
-    .warn { background: rgba(185,28,28,.72); border-color: rgba(248,113,113,.65); color: #fff; font-weight: 700; }
-    .mid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: auto 0 1.4rem; }
-    .pill { background: rgba(11,17,32,.66); backdrop-filter: blur(18px); border: 1px solid rgba(56,189,248,.35); border-radius: 16px; padding: 0.8rem 1.35rem; font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; color: #f1f5f9; max-width: 48vw; }
-    .pill.media { border-color: rgba(167,139,250,.55); }
-    .insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.2rem; }
-    .card { background: rgba(11,17,32,.62); backdrop-filter: blur(20px); border: 1.5px solid rgba(56,189,248,.45); border-radius: 20px; padding: 1.25rem 1.6rem; }
-    .cat { font-size: 0.82rem; letter-spacing: 0.08em; font-weight: 800; text-transform: uppercase; font-family: ui-monospace, monospace; }
-    .ctitle { font-size: clamp(1.2rem, 1.8vw, 1.65rem); font-weight: 700; margin: 0.4rem 0 0.35rem; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .csub { font-size: clamp(0.95rem, 1.2vw, 1.12rem); color: #cbd5e1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .kpis { display: flex; flex-wrap: wrap; gap: 0.65rem; }
-    .kpi { background: rgba(11,17,32,.62); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 0.45rem 0.9rem; font-size: 1.02rem; font-weight: 600; color: #e2e8f0; }
-    .credit { font-size: 0.82rem; color: rgba(226,232,240,.65); white-space: nowrap; }
-    @media (max-width: 900px) { .content { padding: 1.5rem; } .insights { grid-template-columns: 1fr; } .weather { max-width: 100%; text-align: left; } .chips { justify-content: flex-start; } .top { flex-direction: column; } }
-  `;
+  static styles = tvAmbientStyles;
 
-  public setConfig(config: TvAmbientConfig): void {
-    this._cfg = config ?? {};
-  }
-
-  public getCardSize(): number {
-    return 6;
-  }
+  public setConfig(config: TvAmbientConfig): void { this._cfg = config ?? {}; }
+  public getCardSize(): number { return 6; }
 
   connectedCallback(): void {
     super.connectedCallback();
+    hideHaChrome();
+    this._hydrateCache();
+    window.addEventListener("hermes-tv-cycle-scenario", this._onCycle);
     this._timers.push(
       window.setInterval(() => { this._now = new Date(); }, 1000),
-      window.setInterval(() => { void this._fetchPayload(); }, (this._cfg.refresh_sec ?? 60) * 1000),
+      window.setInterval(() => { void this._fetchPayload(); }, (this._cfg.refresh_sec ?? 45) * 1000),
       window.setInterval(() => { this._rotateWallpaper(); }, ((this._cfg.wallpaper_interval_sec ?? this._settings().interval_seconds) || 60) * 1000),
-      window.setInterval(() => { this._deckIdx += 2; }, 30000),
-      window.setInterval(() => { this._kpiPage += 1; }, 12000),
+      window.setInterval(() => { this._deckIdx += 2; }, 28000),
+      window.setInterval(() => { this._secKpiPage += 1; }, 15000),
       window.setInterval(() => {
-        if (this._settings().oled_shift) {
-          this._shift = { x: Math.round((Math.random() - 0.5) * 12), y: Math.round((Math.random() - 0.5) * 8) };
-        }
+        if (this._settings().oled_shift) this._shift = { x: Math.round((Math.random() - 0.5) * 10), y: Math.round((Math.random() - 0.5) * 6) };
       }, 60000),
     );
     if (this.hass && !this._loadedOnce) void this._fetchPayload();
@@ -131,14 +114,34 @@ export class HermesTvAmbientCard extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle);
     this._timers.forEach((id) => window.clearInterval(id));
     this._timers = [];
+  }
+
+  private _hydrateCache(): void {
+    try {
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as TvScreensaverPayload;
+      if (parsed?.ok) {
+        this._payload = parsed;
+        if (parsed.wallpapers?.[0]?.url) this._urlA = parsed.wallpapers[0].url;
+        if (parsed.wallpapers?.[1]?.url) this._preload(parsed.wallpapers[1].url);
+      }
+    } catch { /* ignore storage errors */ }
+  }
+
+  private _preload(url: string): void {
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
   }
 
   private _settings(): TvScreensaverSettings {
     return {
       interval_seconds: 60, wallpaper_source: "all", subreddits: "", custom_url: "",
-      dim_percent: 35, ken_burns: true, oled_shift: true, show_weather: true,
+      dim_percent: 32, ken_burns: true, oled_shift: true, show_weather: true,
       show_smarthome: true, show_agents: true, show_media: true, show_seconds: false,
       energy_saver: true, ...(this._payload?.settings ?? {}),
     };
@@ -154,13 +157,14 @@ export class HermesTvAmbientCard extends LitElement {
     this._loadedOnce = true;
     try {
       const res = await this.hass.callWS<TvScreensaverPayload>({ type: "hermes_agent/tv_screensaver" });
-      if (res && res.ok) {
+      if (res?.ok) {
         this._payload = res;
-        if (!this._urlA && res.wallpapers?.[0]?.url) this._urlA = res.wallpapers[0].url;
+        try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(res)); } catch { /* quota */ }
+        const first = res.wallpapers?.[0]?.url;
+        if (first && (!this._urlA || this._urlA === FALLBACK_BG[0].url)) this._urlA = first;
+        if (res.wallpapers?.[1]?.url) this._preload(res.wallpapers[1].url);
       }
-    } catch {
-      // Keep existing payload or fallback wallpapers
-    }
+    } catch { /* retain cached payload */ }
   }
 
   private _rotateWallpaper(): void {
@@ -168,6 +172,7 @@ export class HermesTvAmbientCard extends LitElement {
     if (!pool.length) return;
     this._bgIdx = (this._bgIdx + 1) % pool.length;
     const nextUrl = pool[this._bgIdx].url;
+    this._preload(pool[(this._bgIdx + 1) % pool.length].url);
     if (this._showingA) this._urlB = nextUrl; else this._urlA = nextUrl;
     this._showingA = !this._showingA;
   }
@@ -186,31 +191,66 @@ export class HermesTvAmbientCard extends LitElement {
         items.push({ category: "KALENDER", icon: "📅", title: msg, subtitle: start || calId.replace("calendar.", ""), accent_hex: "#A78BFA" });
       }
     }
-    if (!items.length) {
-      items.push({ category: "HERMES AMBIENT", icon: "✨", title: "Home Assistant Live", subtitle: "Bereit für DWD-Wetter, S6, Medien und Hermes-Briefings.", accent_hex: "#38BDF8" });
-    }
+    if (!items.length) items.push({ category: "HERMES AMBIENT", icon: "✨", title: "Home Assistant Live", subtitle: "Bereit für Wetter, S6, Medien und Briefings.", accent_hex: "#38BDF8" });
     return items;
   }
 
-  private _kpis(): string[] {
-    const out: string[] = [];
+  private _pinnedAndSecondaryKpis(media: ActiveMediaInfo | undefined, lightsCount: number, powerNum: number | null, commuteText: string): { pinned: string[]; secondary: string[] } {
     const s = this._settings();
+    const pinned: string[] = [];
     if (s.show_smarthome) {
-      const p = this._st(this._cfg.power_entity ?? "sensor.shellypro3em_007007427c18_leistung");
-      if (p && !["unknown", "unavailable"].includes(p.state)) out.push(`⚡ ${Math.round(Number(p.state))} W`);
-      const lightsOn = Object.entries(this.hass?.states ?? {}).filter(([id, v]) => id.startsWith("light.") && v.state === "on").length;
-      out.push(`💡 ${lightsOn} Lichter an`);
+      if (powerNum !== null) pinned.push(`⚡ ${powerNum} W`);
+      pinned.push(`💡 ${lightsCount} ${lightsCount === 1 ? "Licht" : "Lichter"}`);
     }
+    if (commuteText) pinned.push(`🚆 ${commuteText}`);
+    if (s.show_media && media) pinned.push(`🎵 ${media.title.slice(0, 26)}`);
+
+    const secondary: string[] = [];
     if (s.show_agents) {
       const ag = this._st("sensor.hermes_agent_gateway_aktive_agenten")?.state;
       const jb = this._st("sensor.hermes_agent_gateway_geplante_aufgaben")?.state;
       const ss = this._st("sensor.hermes_agent_gateway_aktive_sitzungen")?.state;
-      if (ag && !["unknown", "unavailable"].includes(ag)) out.push(`🤖 ${ag} Agenten`);
-      if (jb && !["unknown", "unavailable"].includes(jb)) out.push(`⏱️ ${jb} Jobs`);
-      if (ss && !["unknown", "unavailable"].includes(ss)) out.push(`💬 ${ss} Sessions`);
+      if (ag && !["unknown", "unavailable"].includes(ag)) secondary.push(`🤖 ${ag} Agenten`);
+      if (jb && !["unknown", "unavailable"].includes(jb)) secondary.push(`⏱️ ${jb} Jobs`);
+      if (ss && !["unknown", "unavailable"].includes(ss)) secondary.push(`💬 ${ss} Sessions`);
     }
-    for (const k of this._payload?.kpis ?? []) if (!out.includes(k)) out.push(k);
-    return out;
+    const skipPrefixes = ["⚡", "💡", "🚆", "🎵"];
+    for (const k of this._payload?.kpis ?? []) {
+      if (!skipPrefixes.some((p) => k.startsWith(p)) && !secondary.includes(k)) secondary.push(k);
+    }
+    return { pinned, secondary };
+  }
+
+  private _renderMediaHero(media: ActiveMediaInfo) {
+    return html`
+      <div class="media-hero">
+        ${media.artUrl ? html`<img class="media-art" src=${media.artUrl} alt="" />` : nothing}
+        <div class="media-meta">
+          <div class="media-src">🎬 ${media.source}</div>
+          <div class="media-title">${media.title}</div>
+          <div class="media-sub">${media.subtitle}</div>
+          ${media.progressPct > 0 ? html`<div class="progress-wrap"><div class="progress-fill" style="width:${media.progressPct}%"></div></div>` : nothing}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderEnergyBody(powerNum: number | null, lights: string[], commuteText: string) {
+    return html`
+      <div class="energy-grid">
+        <div class="card" style="border-color:rgba(52,211,153,.45)">
+          <div class="cat" style="color:#34d399">⚡ SHELLY 3EM LIVE</div>
+          <div class="power-big">${powerNum !== null ? `${powerNum} W` : "—"}</div>
+          <div class="csub">${lights.length} aktive Lampen${commuteText ? ` • ${commuteText}` : ""}</div>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,.4)">
+          <div class="cat" style="color:#fbbf24">💡 AKTIVE LICHTER & GERÄTE</div>
+          <div class="list-pills">
+            ${lights.length ? lights.slice(0, 10).map((name) => html`<span class="chip">${name}</span>`) : html`<span class="csub">Alle Lichter sind ausgeschaltet.</span>`}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   protected render() {
@@ -227,76 +267,99 @@ export class HermesTvAmbientCard extends LitElement {
     const wTemp = weather?.attributes?.temperature;
     const rain = this._st(this._cfg.rain_entity ?? "sensor.ebersberg_precipitation_probability_2")?.state;
     const warnSt = this._st(this._cfg.warning_entity ?? "sensor.dwd_weather_warnings_ebersberg_current_warning_level");
-    const warnName = warnSt?.attributes?.warning_1_name;
+    const warnName = typeof warnSt?.attributes?.warning_1_name === "string" ? warnSt.attributes.warning_1_name : "";
 
     const commute = this._st(this._cfg.commute_entity ?? "sensor.db_infoscreen_zorneding_via_starnberg_nord_leave_now_alarm");
     const cDelay = this._st(this._cfg.commute_delay_entity ?? "binary_sensor.db_infoscreen_zorneding_zorneding_delay")?.state === "on";
     const cCancel = this._st(this._cfg.commute_cancel_entity ?? "binary_sensor.db_infoscreen_zorneding_zorneding_cancellation")?.state === "on";
+    const commuteText = commute && !["unknown", "unavailable"].includes(commute.state)
+      ? `S6 ${commute.state}${cCancel ? " Ausfall" : cDelay ? " Versp." : ""}`
+      : (this._payload?.commute_status ?? "").slice(0, 38);
 
-    const activeMedia = (this._cfg.media_entities ?? DEFAULT_MEDIA)
-      .map((id) => this._st(id))
-      .find((m) => m?.state === "playing");
-    const mediaTitle = activeMedia ? String(activeMedia.attributes.media_title || activeMedia.attributes.friendly_name || "Playing") : "";
+    const powerSt = this._st(this._cfg.power_entity ?? "sensor.shellypro3em_007007427c18_leistung");
+    const powerNum = powerSt && !["unknown", "unavailable"].includes(powerSt.state) ? Math.round(Number(powerSt.state)) : null;
+    const lights = getActiveLights(this.hass);
+    const media = getActiveMedia(this.hass, this._cfg.media_entities ?? DEFAULT_MEDIA);
+
+    const helperMode = this._st(this._cfg.mode_helper_entity ?? "input_select.tv_dashboard_mode")?.state;
+    const { scenario, isAuto } = resolveActiveScenario({
+      configuredMode: this._cfg.mode,
+      overrideMode: this._manualScenario ?? helperMode,
+      now: this._now,
+      hasWarning: Boolean(warnName),
+      mediaActive: Boolean(media),
+      powerWatts: powerNum ?? 0,
+      appliancesCount: 0,
+    });
 
     const insights = this._insights();
-    const left = insights[this._deckIdx % insights.length];
-    const right = insights.length > 1 ? insights[(this._deckIdx + 1) % insights.length] : undefined;
-    const cards = right && right !== left ? [left, right] : [left];
+    const cardCount = scenario === "news" ? 3 : 2;
+    const cards = Array.from({ length: Math.min(cardCount, insights.length) }, (_, idx) => insights[(this._deckIdx + idx) % insights.length]);
 
-    const kpis = this._kpis();
-    const pages = Math.max(1, Math.ceil(kpis.length / 5));
-    const pageKpis = kpis.slice((this._kpiPage % pages) * 5, (this._kpiPage % pages) * 5 + 5);
+    const { pinned, secondary } = this._pinnedAndSecondaryKpis(media, lights.length, powerNum, commuteText);
+    const secPages = Math.max(1, Math.ceil(secondary.length / 3));
+    const secSlice = secondary.slice((this._secKpiPage % secPages) * 3, (this._secKpiPage % secPages) * 3 + 3);
+
+    const bgA = scenario === "media" && media?.artUrl ? media.artUrl : this._urlA;
+    const bgB = scenario === "media" && media?.artUrl ? media.artUrl : this._urlB;
+    const creditParts = [activeWp?.reason, activeWp?.title, activeWp?.source].filter(Boolean);
 
     return html`
       <div class="stage">
-        <div class="bg ${this._showingA ? "show" : ""} ${kb ? "kb" : ""}" style="background-image:url('${this._urlA}')"></div>
-        <div class="bg ${!this._showingA ? "show" : ""} ${kb ? "kb" : ""}" style="background-image:url('${this._urlB}')"></div>
-        <div class="vignette"></div>
-        <div class="dim" style="opacity:${Math.min(0.75, Math.max(0.1, s.dim_percent / 100)) * 0.55}"></div>
+        <div class="bg ${this._showingA ? "show" : ""} ${kb && scenario !== "night-clock" ? "kb" : ""} ${scenario === "media" && media?.artUrl ? "dim-art" : ""}" style="background-image:url('${bgA}')"></div>
+        <div class="bg ${!this._showingA ? "show" : ""} ${kb && scenario !== "night-clock" ? "kb" : ""} ${scenario === "media" && media?.artUrl ? "dim-art" : ""}" style="background-image:url('${bgB}')"></div>
+        <div class="vignette ${scenario === "night-clock" ? "night" : ""}"></div>
+        <div class="dim" style="opacity:${scenario === "night-clock" ? 0.58 : Math.min(0.65, Math.max(0.08, s.dim_percent / 100)) * 0.42}"></div>
         <div class="content" style="transform:translate(${this._shift.x}px, ${this._shift.y}px)">
           <div class="top">
             <div>
-              <div class="clock-wrap">
-                <span class="clock">${hhmm}</span>
-                ${s.show_seconds ? html`<span class="sec">${sec}</span>` : nothing}
+              <div class="mode-badge">${isAuto ? "AUTO" : "MANUELL"} • ${SCENARIO_LABELS[scenario]}</div>
+              ${scenario !== "night-clock" ? html`
+                <div class="clock-wrap"><span class="clock">${hhmm}</span>${s.show_seconds ? html`<span class="sec">${sec}</span>` : nothing}</div>
+                <div class="date">${dateStr}</div>
+              ` : nothing}
+            </div>
+            ${s.show_weather && weather ? html`
+              <div class="weather">
+                <div class="w-main">${wIcon} ${wTemp !== undefined ? `${wTemp}°C` : this._payload?.weather_formatted || "—"}</div>
+                <div class="w-sub">${wLabel} · Zorneding / Ebersberg${rain && !["unknown", "unavailable"].includes(rain) ? ` · 💧 ${rain}%` : ""}</div>
+                <div class="chips">
+                  ${(this._payload?.hourly_forecast ?? []).slice(0, scenario === "morning" ? 5 : 4).map((h) => html`<span class="chip">${h.time} ${h.icon} ${h.temp}</span>`)}
+                  ${warnName ? html`<span class="chip warn">⚠️ ${warnName}</span>` : nothing}
+                </div>
               </div>
+            ` : nothing}
+          </div>
+
+          ${scenario === "night-clock" ? html`
+            <div class="night-center">
+              <div class="clock hero">${hhmm}</div>
               <div class="date">${dateStr}</div>
             </div>
-            ${s.show_weather && weather
-              ? html`
-                  <div class="weather">
-                    <div class="w-main">${wIcon} ${wTemp !== undefined ? `${wTemp}°C` : this._payload?.weather_formatted || "—"}</div>
-                    <div class="w-sub">${wLabel} · Zorneding / Ebersberg${rain && !["unknown", "unavailable"].includes(rain) ? ` · 💧 ${rain}%` : ""}</div>
-                    <div class="chips">
-                      ${(this._payload?.hourly_forecast ?? []).slice(0, 4).map((h) => html`<span class="chip">${h.time} ${h.icon} ${h.temp}</span>`)}
-                      ${typeof warnName === "string" && warnName ? html`<span class="chip warn">⚠️ ${warnName}</span>` : nothing}
-                    </div>
+          ` : scenario === "media" && media ? this._renderMediaHero(media)
+            : scenario === "energy" ? this._renderEnergyBody(powerNum, lights, commuteText)
+            : html`
+              <div class="mid">
+                ${commuteText ? html`<div class="pill">🚆 ${commuteText}</div>` : nothing}
+                ${s.show_media && media ? html`<div class="pill media">🎵 ${media.title}</div>` : nothing}
+              </div>
+              <div class="insights ${scenario === "news" ? "wide" : ""}">
+                ${cards.map((c) => html`
+                  <div class="card" style="border-color:${c.accent_hex || "#38BDF8"}66">
+                    <div class="cat" style="color:${c.accent_hex || "#38BDF8"}">${c.icon || "✨"} ${c.category}</div>
+                    <div class="ctitle">${c.title}</div>
+                    <div class="csub">${c.subtitle}</div>
                   </div>
-                `
-              : nothing}
-          </div>
+                `)}
+              </div>
+            `}
 
-          <div class="mid">
-            ${commute && !["unknown", "unavailable"].includes(commute.state)
-              ? html`<div class="pill">🚆 S6 Zorneding: ${commute.state}${cCancel ? " · ❌ Ausfall" : cDelay ? " · ⚠️ Verspätung" : ""}</div>`
-              : this._payload?.commute_status ? html`<div class="pill">🚆 ${this._payload.commute_status}</div>` : nothing}
-            ${s.show_media && activeMedia ? html`<div class="pill media">🎵 ${mediaTitle}</div>` : nothing}
-          </div>
-
-          <div>
-            <div class="insights">
-              ${cards.map((c) => html`
-                <div class="card" style="border-color:${c.accent_hex || "#38BDF8"}88">
-                  <div class="cat" style="color:${c.accent_hex || "#38BDF8"}">${c.icon || "✨"} ${c.category}</div>
-                  <div class="ctitle">${c.title}</div>
-                  <div class="csub">${c.subtitle}</div>
-                </div>
-              `)}
+          <div class="bottom">
+            <div class="kpi-groups">
+              <div class="kpis">${pinned.map((k) => html`<span class="kpi pinned">${k}</span>`)}</div>
+              ${secSlice.length && scenario !== "night-clock" ? html`<div class="kpis">${secSlice.map((k) => html`<span class="kpi">${k}</span>`)}</div>` : nothing}
             </div>
-            <div class="bottom">
-              <div class="kpis">${pageKpis.map((k) => html`<span class="kpi">${k}</span>`)}</div>
-              <div class="credit">${activeWp ? `${activeWp.title} • ${activeWp.source}` : ""}</div>
-            </div>
+            <div class="credit">${creditParts.join(" • ")}</div>
           </div>
         </div>
       </div>

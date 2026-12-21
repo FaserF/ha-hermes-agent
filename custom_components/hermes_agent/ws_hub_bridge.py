@@ -18,6 +18,10 @@ DEFAULT_HUB_URL = "https://jarvis.tailnet.fabiseitz.de"
 TV_SETTINGS_STORAGE_KEY = f"{DOMAIN}.tv_screensaver_settings"
 TV_SETTINGS_STORAGE_VERSION = 1
 HUB_REQUEST_TIMEOUT = 8.0
+TV_PAYLOAD_FRESH_TTL = 25.0
+TV_PAYLOAD_STALE_TTL = 900.0
+_TV_PAYLOAD_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_TV_REFRESH_TASKS: dict[str, asyncio.Task[Any]] = {}
 
 DEFAULT_TV_SETTINGS: dict[str, Any] = {
     "interval_seconds": 60,
@@ -213,27 +217,69 @@ def _build_fallback_wallpapers(settings: dict[str, Any]) -> list[dict[str, str]]
     return pool
 
 
-async def async_get_tv_screensaver_payload(
-    hass: HomeAssistant, client: Any
-) -> dict[str, Any]:
-    """Fetch TV screensaver payload from Hub, falling back to curated 4K pool."""
-    settings = await async_load_tv_settings(hass)
+async def _fetch_and_cache_tv_payload(
+    hass: HomeAssistant,
+    client: Any,
+    settings: dict[str, Any],
+    cache_key: str,
+    params: dict[str, str],
+) -> dict[str, Any] | None:
     res = await async_hub_request(
-        hass,
-        client,
-        "GET",
-        "/api/v1/tv/screensaver",
-        params={
-            "source": str(settings["wallpaper_source"]),
-            "subreddits": str(settings["subreddits"]),
-        },
+        hass, client, "GET", "/api/v1/tv/screensaver", params=params
     )
     if res.get("ok") and not res.get("fallback"):
         merged = dict(res)
         merged["settings"] = settings
         if not merged.get("wallpapers"):
             merged["wallpapers"] = _build_fallback_wallpapers(settings)
+        _TV_PAYLOAD_CACHE[cache_key] = (asyncio.get_running_loop().time(), merged)
         return merged
+    return None
+
+
+async def async_get_tv_screensaver_payload(
+    hass: HomeAssistant,
+    client: Any,
+    *,
+    weather_hint: str = "",
+    event_hint: str = "",
+) -> dict[str, Any]:
+    """Fetch TV screensaver payload with HA-side SWR cache for instant startup."""
+    settings = await async_load_tv_settings(hass)
+    params = {
+        "source": str(settings["wallpaper_source"]),
+        "subreddits": str(settings["subreddits"]),
+    }
+    if weather_hint:
+        params["weather"] = weather_hint[:40]
+    if event_hint:
+        params["event"] = event_hint[:80]
+
+    cache_key = f"{params['source']}:{weather_hint.lower()}"
+    now = asyncio.get_running_loop().time()
+    cached = _TV_PAYLOAD_CACHE.get(cache_key)
+    if cached:
+        ts, payload = cached
+        age = now - ts
+        out = dict(payload)
+        out["settings"] = settings
+        if age < TV_PAYLOAD_FRESH_TTL:
+            return out
+        if age < TV_PAYLOAD_STALE_TTL:
+            existing = _TV_REFRESH_TASKS.get(cache_key)
+            if existing is None or existing.done():
+                _TV_REFRESH_TASKS[cache_key] = asyncio.create_task(
+                    _fetch_and_cache_tv_payload(hass, client, settings, cache_key, params)
+                )
+            return out
+
+    fresh = await _fetch_and_cache_tv_payload(hass, client, settings, cache_key, params)
+    if fresh is not None:
+        return fresh
+    if cached:
+        out = dict(cached[1])
+        out["settings"] = settings
+        return out
 
     fallback_wallpapers = _build_fallback_wallpapers(settings)
     return {

@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import "./index";
+import { resolveActiveScenario } from "./tv-ambient-scenarios";
 
 describe("hermes-tv-ambient-card", () => {
-  it("registers custom element and renders clock, weather, commute, media and KPIs", async () => {
+  it("switches to media playback hero automatically when TV is playing", async () => {
     const el = document.createElement("hermes-tv-ambient-card") as HTMLElement & {
       hass: Record<string, unknown>;
       setConfig: (c: Record<string, unknown>) => void;
@@ -32,13 +33,53 @@ describe("hermes-tv-ambient-card", () => {
     await el.updateComplete;
 
     const text = el.shadowRoot?.textContent || "";
+    expect(text).toContain("MEDIA PLAYBACK");
     expect(text).toContain("21°C");
     expect(text).toContain("in 6 min");
     expect(text).toContain("Dune Part Two");
     expect(text).toContain("420 W");
-    expect(text).toContain("1 Lichter an");
+    expect(text).toContain("1 Licht");
     expect(text).toContain("2 Agenten");
-    expect(text).toContain("Headline One");
     el.remove();
+  });
+
+  it("renders insight cards and pinned KPIs in ambient mode", async () => {
+    const el = document.createElement("hermes-tv-ambient-card") as HTMLElement & {
+      hass: Record<string, unknown>;
+      setConfig: (c: Record<string, unknown>) => void;
+      updateComplete: Promise<boolean>;
+    };
+    el.setConfig({ mode: "ambient" });
+    el.hass = {
+      callWS: vi.fn().mockResolvedValue({
+        ok: true,
+        settings: { show_seconds: true, show_weather: true, show_smarthome: true, show_agents: true, show_media: true, energy_saver: true, ken_burns: false, oled_shift: false, dim_percent: 30, interval_seconds: 60 },
+        wallpapers: [{ url: "https://example.com/wp.jpg", title: "Test Peak", source: "Test" }],
+        insights: [{ category: "NEWS", title: "Headline One", subtitle: "Summary one", accent_hex: "#38BDF8" }],
+        kpis: ["🌡️ 18°C"],
+      }),
+      states: {
+        "weather.ebersberg_ebersberg": { state: "sunny", attributes: { temperature: 21 } },
+        "sensor.shellypro3em_007007427c18_leistung": { state: "420", attributes: {} },
+        "light.wohnzimmer": { state: "on", attributes: {} },
+      },
+    };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+    const text = el.shadowRoot?.textContent || "";
+    expect(text).toContain("Headline One");
+    expect(text).toContain("420 W");
+    expect(text).toContain("1 Licht");
+    el.remove();
+  });
+
+  it("resolves scenario priority order deterministically", () => {
+    const base = { hasWarning: false, mediaActive: false, powerWatts: 200, appliancesCount: 0 };
+    expect(resolveActiveScenario({ ...base, now: new Date(2026, 11, 21, 7, 30) }).scenario).toBe("morning");
+    expect(resolveActiveScenario({ ...base, now: new Date(2026, 11, 21, 23, 30) }).scenario).toBe("night-clock");
+    expect(resolveActiveScenario({ ...base, mediaActive: true, now: new Date(2026, 11, 21, 23, 30) }).scenario).toBe("media");
+    expect(resolveActiveScenario({ ...base, powerWatts: 2200, now: new Date(2026, 11, 21, 14, 0) }).scenario).toBe("energy");
   });
 });
