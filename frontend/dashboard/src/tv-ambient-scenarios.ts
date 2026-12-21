@@ -1,3 +1,4 @@
+import qrcode from "qrcode-generator";
 import type { HassLike } from "../../shared/types";
 
 export type TvScenario = "ambient" | "media" | "morning" | "night-clock" | "energy" | "news";
@@ -12,6 +13,30 @@ export const SCENARIO_LABELS: Record<TvScenario, string> = {
   energy: "ENERGIE & HAUS",
   news: "NEWS & BRIEFING",
 };
+
+const HIDDEN_LIGHT_EXCLUSIONS = new Set([
+  "light.stehlampe_oben",
+  "light.stehlampe_unten",
+]);
+
+const _qrCache = new Map<string, string>();
+
+export function buildQrDataUrl(url: string | undefined): string {
+  if (!url || !/^https?:\/\//i.test(url)) return "";
+  const hit = _qrCache.get(url);
+  if (hit) return hit;
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    const dataUrl = qr.createDataURL(3, 2);
+    if (_qrCache.size > 40) _qrCache.clear();
+    _qrCache.set(url, dataUrl);
+    return dataUrl;
+  } catch {
+    return "";
+  }
+}
 
 export interface ActiveMediaInfo {
   entityId: string;
@@ -46,10 +71,22 @@ export function getActiveMedia(hass: HassLike | undefined, mediaEntities: string
   return undefined;
 }
 
+export function isEntityHidden(hass: HassLike | undefined, entityId: string): boolean {
+  const reg = hass?.entities?.[entityId];
+  if (reg?.hidden || reg?.hidden_by) return true;
+  if (HIDDEN_LIGHT_EXCLUSIONS.has(entityId)) return true;
+  return false;
+}
+
 export function getActiveLights(hass: HassLike | undefined): string[] {
   if (!hass?.states) return [];
   return Object.entries(hass.states)
-    .filter(([id, st]) => id.startsWith("light.") && st.state === "on" && !id.endsWith("_all") && st.attributes?.entity_id === undefined)
+    .filter(([id, st]) => {
+      if (!id.startsWith("light.") || st.state !== "on") return false;
+      if (isEntityHidden(hass, id)) return false;
+      if (id.endsWith("_all") || id.includes("xiaomi_ax3600") || id.includes("_segment_")) return false;
+      return true;
+    })
     .map(([id, st]) => String(st.attributes?.friendly_name || id.replace("light.", "")));
 }
 

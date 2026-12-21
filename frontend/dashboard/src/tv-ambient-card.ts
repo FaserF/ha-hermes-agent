@@ -5,6 +5,7 @@ import { tvAmbientStyles } from "./tv-ambient-styles";
 import {
   SCENARIO_CYCLE,
   SCENARIO_LABELS,
+  buildQrDataUrl,
   getActiveLights,
   getActiveMedia,
   resolveActiveScenario,
@@ -181,8 +182,27 @@ export class HermesTvAmbientCard extends LitElement {
     return this.hass?.states?.[id];
   }
 
-  private _insights(): TvInsightCard[] {
-    const items: TvInsightCard[] = [...(this._payload?.insights ?? [])];
+  private _insights(warnName = "", cDelay = false, cCancel = false): TvInsightCard[] {
+    const items: TvInsightCard[] = [];
+    if (warnName) {
+      items.push({
+        category: "DWD WETTERWARNUNG", icon: "⚠️", title: warnName,
+        subtitle: "Aktuelle Warnlage Zorneding / Ebersberg • QR für DWD-Details",
+        accent_hex: "#EF4444", qr_url: "https://www.wettergefahren.de/",
+      });
+    }
+    if (cDelay || cCancel) {
+      items.push({
+        category: cCancel ? "S6 AUSFALL" : "S6 VERSPÄTUNG", icon: "🚆",
+        title: cCancel ? "S-Bahn S6 Zorneding: Ausfall gemeldet" : "S-Bahn S6 Zorneding: Verspätung aktiv",
+        subtitle: "QR scannen für aktuelle MVV/DB-Alternativen",
+        accent_hex: "#F59E0B", qr_url: "https://www.mvv-muenchen.de/",
+      });
+    }
+    for (const raw of this._payload?.insights ?? []) {
+      const qr = raw.qr_url || (raw.category?.toUpperCase().includes("NEWS") ? "https://news.google.com/?hl=de&gl=DE&ceid=DE:de" : undefined);
+      items.push(qr ? { ...raw, qr_url: qr } : raw);
+    }
     for (const calId of this._cfg.calendar_entities ?? DEFAULT_CALENDARS) {
       const st = this._st(calId);
       const msg = st?.attributes?.message;
@@ -191,7 +211,13 @@ export class HermesTvAmbientCard extends LitElement {
         items.push({ category: "KALENDER", icon: "📅", title: msg, subtitle: start || calId.replace("calendar.", ""), accent_hex: "#A78BFA" });
       }
     }
-    if (!items.length) items.push({ category: "HERMES AMBIENT", icon: "✨", title: "Home Assistant Live", subtitle: "Bereit für Wetter, S6, Medien und Briefings.", accent_hex: "#38BDF8" });
+    if (!items.length) {
+      items.push({
+        category: "HERMES AMBIENT", icon: "✨", title: "Home Assistant Live",
+        subtitle: "Bereit für Wetter, S6, Medien und Briefings.", accent_hex: "#38BDF8",
+        qr_url: this._payload?.fallback ? "https://jarvis.fabiseitz.de" : undefined,
+      });
+    }
     return items;
   }
 
@@ -292,7 +318,7 @@ export class HermesTvAmbientCard extends LitElement {
       appliancesCount: 0,
     });
 
-    const insights = this._insights();
+    const insights = this._insights(warnName, cDelay, cCancel);
     const cardCount = scenario === "news" ? 3 : 2;
     const cards = Array.from({ length: Math.min(cardCount, insights.length) }, (_, idx) => insights[(this._deckIdx + idx) % insights.length]);
 
@@ -344,13 +370,21 @@ export class HermesTvAmbientCard extends LitElement {
                 ${s.show_media && media ? html`<div class="pill media">🎵 ${media.title}</div>` : nothing}
               </div>
               <div class="insights ${scenario === "news" ? "wide" : ""}">
-                ${cards.map((c) => html`
-                  <div class="card" style="border-color:${c.accent_hex || "#38BDF8"}66">
-                    <div class="cat" style="color:${c.accent_hex || "#38BDF8"}">${c.icon || "✨"} ${c.category}</div>
-                    <div class="ctitle">${c.title}</div>
-                    <div class="csub">${c.subtitle}</div>
-                  </div>
-                `)}
+                ${cards.map((c) => {
+                  const qrSrc = buildQrDataUrl(c.qr_url);
+                  return html`
+                    <div class="card" style="border-color:${c.accent_hex || "#38BDF8"}66">
+                      <div class="card-row">
+                        <div class="card-body">
+                          <div class="cat" style="color:${c.accent_hex || "#38BDF8"}">${c.icon || "✨"} ${c.category}</div>
+                          <div class="ctitle">${c.title}</div>
+                          <div class="csub">${c.subtitle}</div>
+                        </div>
+                        ${qrSrc ? html`<div class="qr-box"><img class="qr-img" src=${qrSrc} alt="QR" /><span class="qr-lbl">Scan</span></div>` : nothing}
+                      </div>
+                    </div>
+                  `;
+                })}
               </div>
             `}
 

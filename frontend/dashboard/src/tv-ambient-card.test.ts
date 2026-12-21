@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "./index";
-import { resolveActiveScenario } from "./tv-ambient-scenarios";
+import { buildQrDataUrl, getActiveLights, resolveActiveScenario } from "./tv-ambient-scenarios";
 
 describe("hermes-tv-ambient-card", () => {
   it("switches to media playback hero automatically when TV is playing", async () => {
@@ -81,5 +81,31 @@ describe("hermes-tv-ambient-card", () => {
     expect(resolveActiveScenario({ ...base, now: new Date(2026, 11, 21, 23, 30) }).scenario).toBe("night-clock");
     expect(resolveActiveScenario({ ...base, mediaActive: true, now: new Date(2026, 11, 21, 23, 30) }).scenario).toBe("media");
     expect(resolveActiveScenario({ ...base, powerWatts: 2200, now: new Date(2026, 11, 21, 14, 0) }).scenario).toBe("energy");
+  });
+
+  it("counts Stehlampe as one and ignores hidden, router LED, and segment lights", () => {
+    const lights = getActiveLights({
+      callWS: vi.fn(),
+      states: {
+        "light.stehlampe": { state: "on", attributes: { friendly_name: "Stehlampe", entity_id: ["light.stehlampe_oben", "light.stehlampe_unten"] } },
+        "light.stehlampe_oben": { state: "on", attributes: { friendly_name: "Stehlampe oben" } },
+        "light.stehlampe_unten": { state: "on", attributes: { friendly_name: "Stehlampe unten" } },
+        "light.secret_hidden": { state: "on", attributes: { friendly_name: "Hidden" } },
+        "light.wohnzimmer_xiaomi_ax3600_led_blue_system": { state: "on", attributes: {} },
+        "light.fernseher_leds_segment_1": { state: "on", attributes: {} },
+      },
+      entities: {
+        "light.stehlampe_oben": { hidden_by: "user" },
+        "light.stehlampe_unten": { hidden_by: "user" },
+        "light.secret_hidden": { hidden: true },
+      },
+    });
+    expect(lights).toEqual(["Stehlampe"]);
+  });
+
+  it("generates offline QR data URLs for valid HTTP(S) links only", () => {
+    expect(buildQrDataUrl("https://example.com/news/1")).toMatch(/^data:image\/gif;base64,/);
+    expect(buildQrDataUrl("javascript:alert(1)")).toBe("");
+    expect(buildQrDataUrl("")).toBe("");
   });
 });

@@ -42,7 +42,12 @@ export const tvAmbientStyles = css`
   .pill.energy { border-color: rgba(52,211,153,.5); }
   .insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin-bottom: 1rem; }
   .insights.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card { background: rgba(11,17,32,.42); backdrop-filter: blur(16px); border: 1.2px solid rgba(56,189,248,.38); border-radius: 18px; padding: 1.1rem 1.45rem; }
+  .card { background: rgba(11,17,32,.42); backdrop-filter: blur(16px); border: 1.2px solid rgba(56,189,248,.38); border-radius: 18px; padding: 1.05rem 1.35rem; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .card-body { flex: 1; min-width: 0; }
+  .qr-box { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+  .qr-img { width: 68px; height: 68px; border-radius: 8px; background: #fff; padding: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.35); image-rendering: pixelated; }
+  .qr-lbl { font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(226,232,240,.72); font-weight: 700; }
   .cat { font-size: 0.78rem; letter-spacing: 0.08em; font-weight: 800; text-transform: uppercase; font-family: ui-monospace, monospace; }
   .ctitle { font-size: clamp(1.12rem, 1.65vw, 1.5rem); font-weight: 700; margin: 0.35rem 0 0.3rem; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .csub { font-size: clamp(0.9rem, 1.15vw, 1.06rem); color: rgba(226,232,240,.88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

@@ -2,6 +2,7 @@ export interface HassLike {
   callWS<T = unknown>(msg: Record<string, unknown>): Promise<T>;
   callService?(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
+  entities?: Record<string, { hidden?: boolean; hidden_by?: string | null; area_id?: string | null }>;
 }
 
 export interface HermesSnapshot {
@@ -44,6 +45,7 @@ export interface TvInsightCard {
   title: string;
   subtitle: string;
   accent_hex?: string;
+  qr_url?: string;
 }
 
 export interface TvScreensaverPayload {
