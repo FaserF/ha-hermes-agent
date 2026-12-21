@@ -695,7 +695,9 @@ class HermesAgentClient:
             raise
         except (TimeoutError, aiohttp.ClientError, OSError, HermesAgentError) as err:
             primary_error = err
-            LOGGER.warning("Primary /api/ha/notify failed (%s); trying Jarvis Hub failover", err)
+            LOGGER.warning(
+                "Primary /api/ha/notify failed (%s); trying Jarvis Hub failover", err
+            )
 
         failover_url = "http://100.64.0.1:8090/api/ha/notify"
         try:
@@ -720,7 +722,9 @@ class HermesAgentClient:
                 ) from fb_err
             raise
 
-    async def async_get_briefing_context(self, force_refresh: bool = False) -> dict[str, Any]:
+    async def async_get_briefing_context(
+        self, force_refresh: bool = False
+    ) -> dict[str, Any]:
         """Fetch compact personalized Hermes briefing context without duplicating tokens in YAML."""
         qs = "?refresh=1" if force_refresh else ""
         url = f"{self._root_url}/api/ha/briefing-context{qs}"
