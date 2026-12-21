@@ -103,6 +103,30 @@ describe("hermes-tv-ambient-card", () => {
     expect(lights).toEqual(["Stehlampe"]);
   });
 
+  it("formats numeric S6 leave-now sensor cleanly without duplicating it", async () => {
+    const el = document.createElement("hermes-tv-ambient-card") as HTMLElement & {
+      hass: Record<string, unknown>;
+      setConfig: (c: Record<string, unknown>) => void;
+      updateComplete: Promise<boolean>;
+    };
+    el.setConfig({ mode: "ambient" });
+    el.hass = {
+      callWS: vi.fn().mockResolvedValue({ ok: true, wallpapers: [], insights: [], kpis: [] }),
+      states: {
+        "sensor.db_infoscreen_zorneding_via_starnberg_nord_leave_now_alarm": { state: "13", attributes: {} },
+        "sensor.shellypro3em_007007427c18_leistung": { state: "310", attributes: {} },
+      },
+    };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+    const text = el.shadowRoot?.textContent || "";
+    expect(text).toContain("S6 in 13 min");
+    expect((text.match(/S6 in 13 min/g) || []).length).toBe(1);
+    el.remove();
+  });
+
   it("generates offline QR data URLs for valid HTTP(S) links only", () => {
     expect(buildQrDataUrl("https://example.com/news/1")).toMatch(/^data:image\/gif;base64,/);
     expect(buildQrDataUrl("javascript:alert(1)")).toBe("");

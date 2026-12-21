@@ -267,7 +267,7 @@ export class HermesTvAmbientCard extends LitElement {
         <div class="card" style="border-color:rgba(52,211,153,.45)">
           <div class="cat" style="color:#34d399">⚡ SHELLY 3EM LIVE</div>
           <div class="power-big">${powerNum !== null ? `${powerNum} W` : "—"}</div>
-          <div class="csub">${lights.length} aktive Lampen${commuteText ? ` • ${commuteText}` : ""}</div>
+          <div class="csub">${lights.length} aktive ${lights.length === 1 ? "Lampe" : "Lampen"}</div>
         </div>
         <div class="card" style="border-color:rgba(251,191,36,.4)">
           <div class="cat" style="color:#fbbf24">💡 AKTIVE LICHTER & GERÄTE</div>
@@ -298,9 +298,18 @@ export class HermesTvAmbientCard extends LitElement {
     const commute = this._st(this._cfg.commute_entity ?? "sensor.db_infoscreen_zorneding_via_starnberg_nord_leave_now_alarm");
     const cDelay = this._st(this._cfg.commute_delay_entity ?? "binary_sensor.db_infoscreen_zorneding_zorneding_delay")?.state === "on";
     const cCancel = this._st(this._cfg.commute_cancel_entity ?? "binary_sensor.db_infoscreen_zorneding_zorneding_cancellation")?.state === "on";
-    const commuteText = commute && !["unknown", "unavailable"].includes(commute.state)
-      ? `S6 ${commute.state}${cCancel ? " Ausfall" : cDelay ? " Versp." : ""}`
-      : (this._payload?.commute_status ?? "").slice(0, 38);
+    const rawCommute = commute && !["unknown", "unavailable"].includes(commute.state) ? commute.state.trim() : "";
+    const commuteUnit = typeof commute?.attributes?.unit_of_measurement === "string" ? commute.attributes.unit_of_measurement.trim() : "";
+    const commuteFormatted = rawCommute
+      ? (/^-?\d+([.,]\d+)?$/.test(rawCommute)
+        ? (Number(rawCommute.replace(",", ".")) <= 0
+          ? "S6 jetzt!"
+          : `S6 in ${Math.round(Number(rawCommute.replace(",", ".")))} ${commuteUnit || "min"}`)
+        : `S6 ${rawCommute}`)
+      : (this._payload?.commute_status ?? "").slice(0, 42);
+    const commuteText = commuteFormatted
+      ? `${commuteFormatted}${cCancel ? " · Ausfall" : cDelay ? " · Versp." : ""}`
+      : "";
 
     const powerSt = this._st(this._cfg.power_entity ?? "sensor.shellypro3em_007007427c18_leistung");
     const powerNum = powerSt && !["unknown", "unavailable"].includes(powerSt.state) ? Math.round(Number(powerSt.state)) : null;
@@ -365,10 +374,14 @@ export class HermesTvAmbientCard extends LitElement {
           ` : scenario === "media" && media ? this._renderMediaHero(media)
             : scenario === "energy" ? this._renderEnergyBody(powerNum, lights, commuteText)
             : html`
-              <div class="mid">
-                ${commuteText ? html`<div class="pill">🚆 ${commuteText}</div>` : nothing}
-                ${s.show_media && media ? html`<div class="pill media">🎵 ${media.title}</div>` : nothing}
-              </div>
+              ${scenario === "morning" && (this._payload?.commute_status || commuteText) ? html`
+                <div class="mid">
+                  <div class="pill">🚆 ${this._payload?.commute_status || commuteText}</div>
+                  ${s.show_media && media ? html`<div class="pill media">🎵 ${media.title}</div>` : nothing}
+                </div>
+              ` : s.show_media && media ? html`
+                <div class="mid"><div class="pill media">🎵 ${media.title}</div></div>
+              ` : nothing}
               <div class="insights ${scenario === "news" ? "wide" : ""}">
                 ${cards.map((c) => {
                   const qrSrc = buildQrDataUrl(c.qr_url);
