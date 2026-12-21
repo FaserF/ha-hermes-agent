@@ -107,7 +107,7 @@ def test_ws_api_registers_new_commands() -> None:
     with (
         patch(
             "homeassistant.components.websocket_api.websocket_command",
-            side_effect=lambda _schema: (lambda fn: fn),
+            side_effect=lambda _schema: lambda fn: fn,
         ),
         patch(
             "homeassistant.components.websocket_api.require_admin",

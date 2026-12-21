@@ -101,12 +101,12 @@ def sanitize_tv_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
     if "interval_seconds" in raw:
         try:
             merged["interval_seconds"] = max(15, min(900, int(raw["interval_seconds"])))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
     if "dim_percent" in raw:
         try:
             merged["dim_percent"] = max(10, min(85, int(raw["dim_percent"])))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
     for key in _BOOL_KEYS:
         if key in raw:
@@ -186,7 +186,9 @@ async def async_hub_request(
                 method.upper(), url, headers=headers, params=params, json=payload
             ) as resp:
                 if resp.status >= 400:
-                    LOGGER.debug("Hub request %s %s returned HTTP %s", method, path, resp.status)
+                    LOGGER.debug(
+                        "Hub request %s %s returned HTTP %s", method, path, resp.status
+                    )
                     return {
                         "ok": False,
                         "fallback": True,

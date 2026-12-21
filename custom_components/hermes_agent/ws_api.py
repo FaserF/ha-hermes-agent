@@ -233,7 +233,9 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
         ctx = _get_client_coord(hass)
         client = ctx[0] if ctx is not None else None
         agents = await async_hub_request(hass, client, "GET", "/api/agents")
-        conductor = await async_hub_request(hass, client, "GET", "/api/conductor/status")
+        conductor = await async_hub_request(
+            hass, client, "GET", "/api/conductor/status"
+        )
         connection.send_result(
             msg["id"],
             {"ok": True, "agents": agents, "conductor": conductor},
@@ -347,6 +349,7 @@ def async_setup_ws_api(hass: HomeAssistant) -> None:
             hass, client, "POST", "/api/calls/action", payload=payload
         )
         connection.send_result(msg["id"], res)
+
     websocket_api.async_register_command(hass, ws_snapshot)
     websocket_api.async_register_command(hass, ws_run_prompt)
     websocket_api.async_register_command(hass, ws_job_action)

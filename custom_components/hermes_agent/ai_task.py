@@ -18,7 +18,7 @@ try:
         GenDataTask,
         GenDataTaskResult,
     )
-except (ImportError, AttributeError):
+except ImportError, AttributeError:
     from homeassistant.helpers.entity import Entity as _BaseAITaskEntity  # type: ignore[assignment]
 
     AITaskEntityFeature = None  # type: ignore[assignment]
@@ -92,7 +92,7 @@ class HermesAgentAITaskEntity(
                 AITaskEntityFeature.GENERATE_DATA
                 | AITaskEntityFeature.SUPPORT_ATTACHMENTS
             )
-        except (ImportError, AttributeError):
+        except ImportError, AttributeError:
             self._attr_supported_features = 5
 
     @property
