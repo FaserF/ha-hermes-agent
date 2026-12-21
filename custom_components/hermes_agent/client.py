@@ -695,19 +695,9 @@ class HermesAgentClient:
             raise
         except (TimeoutError, aiohttp.ClientError, OSError, HermesAgentError) as err:
             primary_error = err
-            LOGGER.warning(
-                "Primary /api/ha/notify failed (%s); trying Jarvis Hub failover", err
-            )
+            LOGGER.warning("Primary /api/ha/notify failed (%s)", err)
 
         raise primary_error
-        except InvalidAuth:
-            raise
-        except Exception as fb_err:
-            if primary_error is not None:
-                raise HermesAgentError(
-                    f"Notify primary ({primary_error}) and failover ({fb_err}) both failed"
-                ) from fb_err
-            raise
 
     async def async_get_briefing_context(
         self, force_refresh: bool = False
