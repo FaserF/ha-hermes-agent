@@ -838,6 +838,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
             raise HomeAssistantError(f"Hermes Agent notify error: {err}") from err
 
+    async def _handle_get_briefing_context(call: ServiceCall) -> ServiceResponse:
+        """Fetch compact personalized Hermes briefing context for HA morning/evening briefings."""
+        client, _, _, _ = _get_entry_context(hass)
+        force = bool(call.data.get("refresh", False))
+        return await client.async_get_briefing_context(force_refresh=force)
+
     # Register all services
     service_defs = [
         (SERVICE_NOTIFY, _handle_notify, NOTIFY_SCHEMA),
@@ -868,6 +874,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         (SERVICE_DIAGNOSE_LOGS, _handle_diagnose_logs, DIAGNOSE_LOGS_SCHEMA),
         (SERVICE_ANALYZE_CAMERA, _handle_analyze_camera, ANALYZE_CAMERA_SCHEMA),
         (SERVICE_RUN_SCRIPT, _handle_run_script, RUN_SCRIPT_SCHEMA),
+        (
+            "get_briefing_context",
+            _handle_get_briefing_context,
+            vol.Schema({vol.Optional("refresh", default=False): cv.boolean}),
+        ),
     ]
 
     for name, handler, schema in service_defs:
@@ -913,6 +924,7 @@ def async_unload_services(hass: HomeAssistant) -> None:
         SERVICE_DIAGNOSE_LOGS,
         SERVICE_ANALYZE_CAMERA,
         SERVICE_RUN_SCRIPT,
+        "get_briefing_context",
     ]:
         if hass.services.has_service(DOMAIN, service):
             hass.services.async_remove(DOMAIN, service)

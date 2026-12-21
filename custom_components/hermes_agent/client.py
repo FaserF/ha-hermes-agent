@@ -675,19 +675,65 @@ class HermesAgentClient:
         if data:
             payload["data"] = data
 
+        primary_error: Exception | None = None
         try:
-            async with asyncio.timeout(30.0):
+            async with asyncio.timeout(12.0):
                 async with self._session.post(
                     url, headers=headers, json=payload
                 ) as resp:
                     if resp.status == 401:
                         raise InvalidAuth("Invalid gateway API key (API_SERVER_KEY)")
-                    if resp.status not in (200, 201):
-                        text = await resp.text()
-                        raise HermesAgentError(
-                            f"HTTP {resp.status} sending notification: {text}"
-                        )
-                    return await resp.json()
+                    if resp.status in (200, 201):
+                        return await resp.json()
+                    text = await resp.text()
+                    primary_error = HermesAgentError(
+                        f"HTTP {resp.status} sending notification: {text}"
+                    )
+                    if resp.status < 500:
+                        raise primary_error
+        except InvalidAuth:
+            raise
+        except (TimeoutError, aiohttp.ClientError, OSError, HermesAgentError) as err:
+            primary_error = err
+            LOGGER.warning("Primary /api/ha/notify failed (%s); trying Jarvis Hub failover", err)
+
+        failover_url = "http://100.64.0.1:8090/api/ha/notify"
+        try:
+            async with asyncio.timeout(10.0):
+                async with self._session.post(
+                    failover_url, headers=headers, json=payload
+                ) as fb_resp:
+                    if fb_resp.status == 401:
+                        raise InvalidAuth("Invalid failover API key")
+                    if fb_resp.status in (200, 201, 202):
+                        return await fb_resp.json()
+                    fb_text = await fb_resp.text()
+                    raise HermesAgentError(
+                        f"Failover HTTP {fb_resp.status} sending notification: {fb_text}"
+                    )
+        except InvalidAuth:
+            raise
+        except Exception as fb_err:
+            if primary_error is not None:
+                raise HermesAgentError(
+                    f"Notify primary ({primary_error}) and failover ({fb_err}) both failed"
+                ) from fb_err
+            raise
+
+    async def async_get_briefing_context(self, force_refresh: bool = False) -> dict[str, Any]:
+        """Fetch compact personalized Hermes briefing context without duplicating tokens in YAML."""
+        qs = "?refresh=1" if force_refresh else ""
+        url = f"{self._root_url}/api/ha/briefing-context{qs}"
+        headers = self._get_headers()
+        try:
+            async with asyncio.timeout(4.0):
+                async with self._session.get(url, headers=headers) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        return data if isinstance(data, dict) else {}
+        except Exception as err:
+            LOGGER.debug("Briefing context unavailable: %s", err)
+        return {}
         except TimeoutError as err:
             raise CannotConnect("Timeout sending notification to Hermes Agent") from err
         except aiohttp.ClientError as err:
