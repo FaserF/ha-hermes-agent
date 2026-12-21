@@ -90,6 +90,62 @@ export function getActiveLights(hass: HassLike | undefined): string[] {
     .map(([id, st]) => String(st.attributes?.friendly_name || id.replace("light.", "")));
 }
 
+export function formatCalendarDateDe(rawStart: string, allDayFlag = false): { label: string; isAllDay: boolean; sortMs: number } {
+  const s = rawStart.trim();
+  if (!s) return { label: "", isAllDay: allDayFlag, sortMs: Number.MAX_SAFE_INTEGER };
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  const dtMatch = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s);
+  if (dateOnlyMatch) {
+    const [, y, m, d] = dateOnlyMatch;
+    const sortMs = new Date(Number(y), Number(m) - 1, Number(d)).getTime();
+    return { label: `${d}.${m}.${y}`, isAllDay: true, sortMs };
+  }
+  if (dtMatch) {
+    const [, y, m, d, hh, mm] = dtMatch;
+    const isMidnight = hh === "00" && mm === "00";
+    const isAllDay = allDayFlag || isMidnight;
+    const sortMs = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm)).getTime();
+    return {
+      label: isAllDay ? `${d}.${m}.${y}` : `${d}.${m}.${y} · ${hh}:${mm} Uhr`,
+      isAllDay,
+      sortMs,
+    };
+  }
+  return { label: s, isAllDay: allDayFlag, sortMs: Number.MAX_SAFE_INTEGER };
+}
+
+export function getSortedCalendarEvents(
+  hass: HassLike | undefined,
+  calendarEntities: string[],
+): Array<{ category: string; icon: string; title: string; subtitle: string; accent_hex: string }> {
+  const events: Array<{ title: string; subtitle: string; isAllDay: boolean; sortMs: number }> = [];
+  for (const calId of calendarEntities) {
+    const st = hass?.states?.[calId];
+    const msg = st?.attributes?.message;
+    if (typeof msg !== "string" || !msg.trim()) continue;
+    const rawStart = typeof st?.attributes?.start_time === "string" ? st.attributes.start_time : "";
+    const allDayFlag = Boolean(st?.attributes?.all_day);
+    const { label, isAllDay, sortMs } = formatCalendarDateDe(rawStart, allDayFlag);
+    events.push({
+      title: msg.trim(),
+      subtitle: label || calId.replace("calendar.", ""),
+      isAllDay,
+      sortMs,
+    });
+  }
+  events.sort((a, b) => {
+    if (a.isAllDay !== b.isAllDay) return a.isAllDay ? 1 : -1;
+    return a.sortMs - b.sortMs;
+  });
+  return events.map((ev) => ({
+    category: ev.isAllDay ? "KALENDER • GANZTÄGIG" : "KALENDER",
+    icon: "📅",
+    title: ev.title,
+    subtitle: ev.subtitle,
+    accent_hex: "#A78BFA",
+  }));
+}
+
 export function resolveActiveScenario(params: {
   configuredMode?: string;
   overrideMode?: string;

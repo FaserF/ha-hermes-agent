@@ -8,6 +8,7 @@ import {
   buildQrDataUrl,
   getActiveLights,
   getActiveMedia,
+  getSortedCalendarEvents,
   resolveActiveScenario,
   type ActiveMediaInfo,
   type TvScenario,
@@ -203,14 +204,11 @@ export class HermesTvAmbientCard extends LitElement {
       const qr = raw.qr_url || (raw.category?.toUpperCase().includes("NEWS") ? "https://news.google.com/?hl=de&gl=DE&ceid=DE:de" : undefined);
       items.push(qr ? { ...raw, qr_url: qr } : raw);
     }
-    for (const calId of this._cfg.calendar_entities ?? DEFAULT_CALENDARS) {
-      const st = this._st(calId);
-      const msg = st?.attributes?.message;
-      if (typeof msg === "string" && msg.trim()) {
-        const start = typeof st?.attributes?.start_time === "string" ? st.attributes.start_time.slice(0, 16).replace("T", " ") : "";
-        items.push({ category: "KALENDER", icon: "📅", title: msg, subtitle: start || calId.replace("calendar.", ""), accent_hex: "#A78BFA" });
-      }
-    }
+    const calEvents = getSortedCalendarEvents(this.hass, this._cfg.calendar_entities ?? DEFAULT_CALENDARS);
+    const timedCal = calEvents.filter((c) => !c.category.includes("GANZTÄGIG"));
+    const allDayCal = calEvents.filter((c) => c.category.includes("GANZTÄGIG"));
+    items.splice(Math.min(items.length, 1), 0, ...timedCal);
+    items.push(...allDayCal);
     if (!items.length) {
       items.push({
         category: "HERMES AMBIENT", icon: "✨", title: "Home Assistant Live",

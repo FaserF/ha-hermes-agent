@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "./index";
-import { buildQrDataUrl, getActiveLights, resolveActiveScenario } from "./tv-ambient-scenarios";
+import { buildQrDataUrl, getActiveLights, getSortedCalendarEvents, resolveActiveScenario } from "./tv-ambient-scenarios";
 
 describe("hermes-tv-ambient-card", () => {
   it("switches to media playback hero automatically when TV is playing", async () => {
@@ -125,6 +125,25 @@ describe("hermes-tv-ambient-card", () => {
     expect(text).toContain("S6 in 13 min");
     expect((text.match(/S6 in 13 min/g) || []).length).toBe(1);
     el.remove();
+  });
+
+  it("formats calendar dates in DE format, drops 00:00 on all-day events, and deprioritizes all-day", () => {
+    const events = getSortedCalendarEvents(
+      {
+        callWS: vi.fn(),
+        states: {
+          "calendar.zorneding": { state: "on", attributes: { message: "Müllabfuhr", start_time: "2026-12-21 00:00:00", all_day: true } },
+          "calendar.familie": { state: "on", attributes: { message: "Zahnarzt", start_time: "2026-12-22 14:30:00" } },
+          "calendar.volleyballtraining": { state: "on", attributes: { message: "Ferien", start_time: "2026-12-20" } },
+        },
+      },
+      ["calendar.zorneding", "calendar.familie", "calendar.volleyballtraining"],
+    );
+    expect(events.map((e) => e.title)).toEqual(["Zahnarzt", "Ferien", "Müllabfuhr"]);
+    expect(events[0].subtitle).toBe("22.12.2026 · 14:30 Uhr");
+    expect(events[1].subtitle).toBe("20.12.2026");
+    expect(events[2].subtitle).toBe("21.12.2026");
+    expect(events[2].subtitle).not.toContain("00:00");
   });
 
   it("generates offline QR data URLs for valid HTTP(S) links only", () => {
