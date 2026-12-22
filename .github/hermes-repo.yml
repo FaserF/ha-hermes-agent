@@ -1,0 +1,28 @@
+line_limit:
+  exclude:
+  - path: custom_components/hermes_agent/services.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/client.py
+    reason: legacy pre-v8 file pending modular split
+  - path: tests/conftest.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/services.yaml
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/dual_ai.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/hermes_agent/config_flow.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/panel/src/index.ts
+    reason: legacy pre-v8 file pending modular split
