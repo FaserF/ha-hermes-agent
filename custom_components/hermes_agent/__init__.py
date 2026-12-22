@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import aiohttp_client
+from homeassistant.helpers import config_validation as cv
 
 from .client import HermesAgentClient
 from .const import (
@@ -27,6 +28,8 @@ from .jobs_service import (
 from .llm_api import async_setup_llm_api
 from .services import async_setup_services, async_unload_services
 from .ws_api import async_setup_ws_api
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
