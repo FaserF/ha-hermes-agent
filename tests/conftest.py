@@ -572,6 +572,7 @@ conv_module.intent = types.SimpleNamespace(
 cfg_module = sys.modules["homeassistant.config_entries"]
 cfg_module.ConfigFlow = MockConfigFlow
 cfg_module.OptionsFlow = MockOptionsFlow
+cfg_module.OptionsFlowWithReload = MockOptionsFlow
 cfg_module.ConfigEntry = MagicMock
 
 tpl_module = sys.modules["homeassistant.helpers.template"]

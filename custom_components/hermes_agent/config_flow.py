@@ -24,7 +24,12 @@ from homeassistant.helpers.selector import (
 )
 
 from .client import CannotConnect, HermesAgentClient, InvalidAuth
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow, build_password_selector, build_url_selector
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_password_selector,
+    build_url_selector,
+)
 from .const import (
     CONF_AI_TASK_MAX_TOKENS,
     CONF_AI_TASK_MODEL,
@@ -160,11 +165,17 @@ class HermesAgentConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 )
         schema = vol.Schema(
             {
-                vol.Required(CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)): build_url_selector(),
-                vol.Optional(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
+                vol.Required(
+                    CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)
+                ): build_url_selector(),
+                vol.Optional(
+                    CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")
+                ): build_password_selector(),
             }
         )
-        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
+        )
 
     async def async_step_reauth(
         self, entry_data: dict[str, Any]
@@ -195,7 +206,9 @@ class HermesAgentConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 return await self.async_reauth_entry({CONF_API_KEY: api_key})
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()}),
+            data_schema=vol.Schema(
+                {vol.Required(CONF_API_KEY): build_password_selector()}
+            ),
             errors=errors,
         )
 

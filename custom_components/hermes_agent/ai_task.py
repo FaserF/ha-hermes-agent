@@ -93,7 +93,7 @@ class HermesAgentAITaskEntity(
                 | AITaskEntityFeature.SUPPORT_ATTACHMENTS
             )
         except ImportError, AttributeError:
-            self._attr_supported_features = 5
+            self._attr_supported_features = 5  # type: ignore[assignment]
 
     @property
     def available(self) -> bool:
