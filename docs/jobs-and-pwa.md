@@ -13,11 +13,10 @@ All 4 services support optional response data (`SupportsResponse.OPTIONAL`) and 
 
 ## Native Calendar Entity
 
-- `calendar.<entry>_scheduled_jobs` exposes upcoming non-paused Hermes Cron runs natively in Home Assistant Calendar and Halcyon's `Agenda` card.
+- `calendar.<entry>_scheduled_jobs` exposes upcoming non-paused Hermes Cron runs natively in Home Assistant Calendar.
 
 ## Optional `ha-omniroute` Synergy
 
-- `hermes_agent/snapshot` and `hermes_agent/omniroute_briefing` WebSocket commands automatically include the live `sensor.omniroute_*_home_briefing` summary, priority, suggested actions, and anomalies when `ha-omniroute` is installed (gracefully `null` otherwise).
 
 ## PWA Support
 

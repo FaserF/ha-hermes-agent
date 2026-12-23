@@ -37,19 +37,9 @@ import {
   submitIntegrationOptionsFlow,
   syncPanelUrl,
 } from "@faserf/ha-ui";
-import type { HassLike, HermesSnapshot, TvScreensaverSettings } from "../../types";
-import { renderDevicesTvView } from "./views/devices-tv-view";
-import { type FleetState, renderFleetView } from "./views/fleet-view";
-import { type QueueTopoState, renderQueueTopologyView } from "./views/queue-topology-view";
-import { type VoiceState, renderVoiceBar } from "./views/voice-controls";
+import type { HassLike, HermesSnapshot } from "../../types";
 
-type TabId = "chat" | "overview" | "fleet" | "queue" | "devices" | "jobs" | "system";
-
-const DEFAULT_TV_CFG: TvScreensaverSettings = {
-  interval_seconds: 60, wallpaper_source: "all", subreddits: "EarthPorn+SpacePorn+CityPorn+MinimalWallpaper",
-  custom_url: "", dim_percent: 35, ken_burns: true, oled_shift: true, show_weather: true,
-  show_smarthome: true, show_agents: true, show_media: true, show_seconds: false, energy_saver: true,
-};
+type TabId = "chat" | "overview" | "jobs" | "system";
 
 @customElement("hermes-agent-panel")
 export class HermesAgentPanel extends LitElement {
@@ -82,11 +72,6 @@ export class HermesAgentPanel extends LitElement {
   @state() private _cfg: ConfigViewState = { values: {} };
 
   @state() private _preferredEntryId?: string;
-  @state() private _fleet: FleetState = { loading: false, agents: [], nodes: [], offline: false };
-  @state() private _qt: QueueTopoState = { loading: false, queue: [], topoNodes: [], offline: false };
-  @state() private _tvCfg: TvScreensaverSettings = { ...DEFAULT_TV_CFG };
-  @state() private _tvSaving = false;
-  @state() private _voice: VoiceState = { active: false, muted: false, status: "Idle" };
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -223,96 +208,8 @@ export class HermesAgentPanel extends LitElement {
     }
   }
 
-  private async _loadFleet(): Promise<void> {
-    if (!this.hass) return;
-    this._fleet = { ...this._fleet, loading: true };
-    try {
-      const res = await this.hass.callWS<Record<string, any>>({ type: "hermes_agent/fleet_status" });
-      const agRaw = res?.agents;
-      const agents = Array.isArray(agRaw?.agents) ? agRaw.agents : Array.isArray(agRaw?.data) ? agRaw.data : [];
-      const nodes = Array.isArray(res?.conductor?.nodes) ? res.conductor.nodes : [];
-      this._fleet = { loading: false, agents, nodes, offline: Boolean(agRaw?.fallback && !agents.length) };
-    } catch {
-      this._fleet = { ...this._fleet, loading: false, offline: true };
-    }
-  }
-
-  private async _fleetAction(action: "spawn" | "cancel" | "wake", target?: string, agentId?: string): Promise<void> {
-    if (!this.hass) return;
-    try {
-      await this.hass.callWS({ type: "hermes_agent/fleet_action", action, ...(target ? { target } : {}), ...(agentId ? { agent_id: agentId } : {}) });
-      this._msg = `Fleet action "${action}" sent.`;
-      await this._loadFleet();
-    } catch (err) {
-      this._err = err instanceof Error ? err.message : String(err);
-    }
-  }
-
-  private async _loadQueueTopo(): Promise<void> {
-    if (!this.hass) return;
-    this._qt = { ...this._qt, loading: true };
-    try {
-      const res = await this.hass.callWS<Record<string, any>>({ type: "hermes_agent/queue_and_topology" });
-      const queue = Array.isArray(res?.queue?.items) ? res.queue.items : Array.isArray(res?.queue?.queue) ? res.queue.queue : [];
-      const topoNodes = Array.isArray(res?.topology?.nodes) ? res.topology.nodes : [];
-      this._qt = { loading: false, queue, topoNodes, offline: Boolean(res?.queue?.fallback && res?.topology?.fallback) };
-    } catch {
-      this._qt = { ...this._qt, loading: false, offline: true };
-    }
-  }
-
-  private async _loadTvSettings(): Promise<void> {
-    if (!this.hass) return;
-    try {
-      const res = await this.hass.callWS<{ ok: boolean; settings?: TvScreensaverSettings }>({ type: "hermes_agent/tv_screensaver_settings" });
-      if (res?.settings) this._tvCfg = { ...DEFAULT_TV_CFG, ...res.settings };
-    } catch {
-      // Keep defaults
-    }
-  }
-
-  private async _saveTvSettings(): Promise<void> {
-    if (!this.hass) return;
-    this._tvSaving = true;
-    try {
-      const res = await this.hass.callWS<{ ok: boolean; settings?: TvScreensaverSettings }>({ type: "hermes_agent/tv_screensaver_settings", settings: this._tvCfg });
-      if (res?.settings) this._tvCfg = { ...DEFAULT_TV_CFG, ...res.settings };
-      this._msg = "TV screensaver settings saved.";
-    } catch (err) {
-      this._err = err instanceof Error ? err.message : String(err);
-    } finally {
-      this._tvSaving = false;
-    }
-  }
-
-  private async _deviceAction(action: string, device: string): Promise<void> {
-    if (!this.hass) return;
-    try {
-      await this.hass.callWS({ type: "hermes_agent/device_remote", action, device });
-      this._msg = `Sent "${action}" to ${device}.`;
-    } catch (err) {
-      this._err = err instanceof Error ? err.message : String(err);
-    }
-  }
-
-  private async _voiceAction(action: "start" | "stop" | "mute" | "unmute"): Promise<void> {
-    if (!this.hass) return;
-    try {
-      await this.hass.callWS({ type: "hermes_agent/voice_action", action });
-      if (action === "start") this._voice = { active: true, muted: false, status: "Connected" };
-      else if (action === "stop") this._voice = { active: false, muted: false, status: "Idle" };
-      else if (action === "mute") this._voice = { ...this._voice, muted: true, status: "Muted" };
-      else this._voice = { ...this._voice, muted: false, status: "Connected" };
-    } catch (err) {
-      this._err = err instanceof Error ? err.message : String(err);
-    }
-  }
-
   private _selectTab(id: TabId): void {
     this._tab = id;
-    if (id === "fleet") void this._loadFleet();
-    else if (id === "queue") void this._loadQueueTopo();
-    else if (id === "devices") void this._loadTvSettings();
   }
 
   private _renderOverview() {
@@ -385,12 +282,9 @@ export class HermesAgentPanel extends LitElement {
 
   protected render() {
     const s = this._snap;
-    const tabs: HaNavItem<"chat" | "overview" | "fleet" | "queue" | "devices" | "jobs">[] = [
+    const tabs: HaNavItem<"chat" | "overview" | "jobs">[] = [
       { id: "chat", label: "Chat", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>` },
       { id: "overview", label: "Overview", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>` },
-      { id: "fleet", label: "Fleet", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v4H4V6zm0 8h16v4H4v-4zm2-6v0m0 8v0"/></svg>` },
-      { id: "queue", label: "Queue", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h12v2H3v-2zm0 5h8v2H3v-2z"/></svg>` },
-      { id: "devices", label: "TV", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>` },
       { id: "jobs", label: "Jobs", badge: s?.jobs.length || undefined, icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>` },
     ];
     const icon = svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z"/></svg>`;
@@ -414,7 +308,6 @@ export class HermesAgentPanel extends LitElement {
         ${this._tab === "chat"
           ? html`
               <div class="ha-tab-enter ha-chat-shell">
-                ${renderVoiceBar(this._voice, (a) => void this._voiceAction(a))}
                 ${renderChatThread(this._messages, "Hermes Agent Chat", "Send a prompt or task directly to Hermes.")}
                 ${renderChatComposer({
                   value: this._prompt,
@@ -428,21 +321,9 @@ export class HermesAgentPanel extends LitElement {
             `
           : this._tab === "overview"
             ? this._renderOverview()
-            : this._tab === "fleet"
-              ? renderFleetView(this._fleet, () => void this._loadFleet(), (a, t, id) => void this._fleetAction(a, t, id))
-              : this._tab === "queue"
-                ? renderQueueTopologyView(this._qt, () => void this._loadQueueTopo())
-                : this._tab === "devices"
-                  ? renderDevicesTvView(
-                      this._tvCfg,
-                      this._tvSaving,
-                      (patch) => (this._tvCfg = { ...this._tvCfg, ...patch }),
-                      () => void this._saveTvSettings(),
-                      (action, device) => void this._deviceAction(action, device),
-                    )
-                  : this._tab === "jobs"
-                    ? this._renderJobs()
-                    : html`
+            : this._tab === "jobs"
+              ? this._renderJobs()
+              : html`
                   <div class="ha-subtabs">
                     <button class="ha-subtab ${this._sysTab === "config" ? "active" : ""}" @click=${() => this._openSystem("config")}>Integration Config</button>
                     <button class="ha-subtab ${this._sysTab === "about" ? "active" : ""}" @click=${() => this._openSystem("about")}>About & README</button>

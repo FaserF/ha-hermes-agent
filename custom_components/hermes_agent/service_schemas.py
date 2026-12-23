@@ -71,22 +71,6 @@ START_RUN_SCHEMA = vol.Schema(
     }
 )
 
-RUN_SCRIPT_SCHEMA = vol.Schema(
-    {
-        vol.Required("mode", default="hermes_script"): vol.In(
-            ["hermes_script", "systemd_unit"]
-        ),
-        vol.Required("target"): cv.string,
-        vol.Optional("args"): vol.All(cv.ensure_list, [cv.string]),
-        vol.Optional("wait", default=True): cv.boolean,
-        vol.Optional("deliver", default="local"): cv.string,
-        vol.Optional("thread_id"): cv.string,
-        vol.Optional("timeout", default=120): vol.All(
-            vol.Coerce(int), vol.Range(min=5, max=300)
-        ),
-    }
-)
-
 GET_RUN_STATUS_SCHEMA = vol.Schema(
     {
         vol.Required("run_id"): cv.string,

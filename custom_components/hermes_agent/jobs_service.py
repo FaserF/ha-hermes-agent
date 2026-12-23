@@ -67,28 +67,6 @@ def _get_primary_entry_data(hass: HomeAssistant) -> dict[str, Any]:
     return data
 
 
-def read_omniroute_briefing(hass: HomeAssistant) -> dict[str, Any] | None:
-    """Optionally read the live OmniRoute Home Briefing sensor if installed."""
-    for state in hass.states.async_all():
-        if state.entity_id.startswith("sensor.omniroute") and state.entity_id.endswith(
-            "_home_briefing"
-        ):
-            attrs = dict(state.attributes or {})
-            if state.state in ("unknown", "unavailable", ""):
-                return None
-            return {
-                "entity_id": state.entity_id,
-                "headline": state.state,
-                "summary": attrs.get("summary", ""),
-                "priority": attrs.get("priority", "info"),
-                "suggested_actions": attrs.get("suggested_actions", []),
-                "anomalies": attrs.get("anomalies", []),
-                "generated_at": attrs.get("generated_at"),
-                "model": attrs.get("model"),
-            }
-    return None
-
-
 def async_register_job_crud_services(hass: HomeAssistant) -> None:
     """Register Cron/Job CRUD services for Hermes Agent."""
 

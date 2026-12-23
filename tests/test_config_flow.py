@@ -34,7 +34,7 @@ async def test_config_flow_success(hass):
     flow.hass = hass
 
     user_input = {
-        CONF_API_URL: "http://100.64.0.1:8642",
+        CONF_API_URL: "http://192.0.2.10:8642",
         CONF_API_KEY: "valid_key",
     }
 
@@ -48,7 +48,7 @@ async def test_config_flow_success(hass):
             result = await flow.async_step_privacy({"privacy_accepted": True})
         assert result["type"] == "create_entry"
         assert result["title"] == "Hermes Agent (Gateway)"
-        assert result["data"][CONF_API_URL] == "http://100.64.0.1:8642"
+        assert result["data"][CONF_API_URL] == "http://192.0.2.10:8642"
 
 
 @pytest.mark.asyncio
@@ -78,7 +78,7 @@ async def test_config_flow_invalid_auth(hass):
     flow.hass = hass
 
     user_input = {
-        CONF_API_URL: "http://100.64.0.1:8642",
+        CONF_API_URL: "http://192.0.2.10:8642",
         CONF_API_KEY: "wrong_key",
     }
 

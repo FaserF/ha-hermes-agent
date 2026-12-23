@@ -292,6 +292,7 @@ sys.modules["homeassistant.components.calendar"].CalendarEntity = MockCalendarEn
 # Assign standard attributes
 ha_const = sys.modules["homeassistant.const"]
 ha_const.Platform = types.SimpleNamespace(
+    UPDATE="update",
     CONVERSATION="conversation",
     SENSOR="sensor",
     BINARY_SENSOR="binary_sensor",
@@ -494,7 +495,7 @@ mock_dev_entry.identifiers = {("hermes_agent", "test_hermes_entry")}
 mock_dev_entry.manufacturer = "Nous Research"
 mock_dev_entry.model = "Hermes Agent"
 mock_dev_entry.sw_version = "1.0.0-dev0"
-mock_dev_entry.configuration_url = "http://100.64.0.1:8642"
+mock_dev_entry.configuration_url = "http://192.0.2.10:8642"
 dr_module.async_get = MagicMock(return_value=mock_dev_reg)
 dr_module.async_entries_for_config_entry = MagicMock(return_value=[mock_dev_entry])
 
@@ -629,7 +630,7 @@ def mock_config_entry() -> MagicMock:
     entry.pref_disable_new_entities = False
     entry.pref_disable_polling = False
     entry.data = {
-        "api_url": "http://100.64.0.1:8642",
+        "api_url": "http://192.0.2.10:8642",
         "api_key": "test_hermes_key",
     }
     entry.options = {

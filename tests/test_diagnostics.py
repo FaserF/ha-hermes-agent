@@ -21,8 +21,8 @@ async def test_diagnostics_redaction(hass, mock_config_entry):
     }
 
     mock_client = MagicMock()
-    mock_client.v1_url = "http://100.64.0.1:8642/v1"
-    mock_client.root_url = "http://100.64.0.1:8642"
+    mock_client.v1_url = "http://192.0.2.10:8642/v1"
+    mock_client.root_url = "http://192.0.2.10:8642"
     mock_client._api_key = "secret_key"
 
     hass.data[DOMAIN] = {

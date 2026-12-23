@@ -24,7 +24,6 @@ from custom_components.hermes_agent.const import (
 from custom_components.hermes_agent.jobs_service import (
     async_register_job_crud_services,
     async_unload_job_crud_services,
-    read_omniroute_briefing,
 )
 from custom_components.hermes_agent.sensor import (
     _format_jobs_extra,
@@ -86,36 +85,7 @@ async def test_calendar_filters_events_by_range() -> None:
     assert window[0].summary == "Soon"
 
 
-def test_read_omniroute_briefing_graceful_when_missing_or_live() -> None:
-    hass = MagicMock()
-    hass.states.async_all.return_value = [
-        SimpleNamespace(
-            entity_id="sensor.omniroute_gateway_home_briefing",
-            state="unavailable",
-            attributes={},
-        )
-    ]
-    assert read_omniroute_briefing(hass) is None
 
-    hass.states.async_all.return_value = [
-        SimpleNamespace(
-            entity_id="sensor.omniroute_gateway_home_briefing",
-            state="Alles ruhig",
-            attributes={
-                "summary": "2°C draußen, 3 Lichter an.",
-                "priority": "ok",
-                "suggested_actions": [{"title": "Rollladen zu"}],
-                "anomalies": [],
-            },
-        )
-    ]
-    res = read_omniroute_briefing(hass)
-    assert res is not None
-    assert res["headline"] == "Alles ruhig"
-    assert res["priority"] == "ok"
-
-
-@pytest.mark.asyncio
 async def test_register_and_invoke_job_crud_services() -> None:
     handlers = {}
     hass = MagicMock()

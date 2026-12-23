@@ -1,8 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassLike } from "../../types";
-import "./tv-ambient-card";
-export { HermesTvAmbientCard } from "./tv-ambient-card";
 
 @customElement("hermes-status-card")
 export class HermesStatusCard extends LitElement {
@@ -90,6 +88,5 @@ if (typeof window !== "undefined") {
   w.customCards ??= [];
   w.customCards.push(
     { type: "hermes-status-card", name: "Hermes Agent Status", description: "Compact Hermes Agent fleet status & console link" },
-    { type: "hermes-tv-ambient-card", name: "Hermes TV Ambient Screensaver", description: "10-foot Halcyon kiosk ambient dashboard with 4K wallpapers, DWD weather, S6, media, insights & KPIs" },
   );
 }

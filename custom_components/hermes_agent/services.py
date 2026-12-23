@@ -5,8 +5,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import homeassistant.helpers.config_validation as cv
-import voluptuous as vol
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -44,7 +42,6 @@ from .const import (
     SERVICE_REFRESH_STATUS,
     SERVICE_RESUME_JOB,
     SERVICE_RUN_JOB,
-    SERVICE_RUN_SCRIPT,
     SERVICE_SEND_MESSAGE,
     SERVICE_START_RUN,
     SERVICE_STEER_RUN,
@@ -67,7 +64,6 @@ from .service_schemas import (
     REFRESH_STATUS_SCHEMA,
     RESUME_JOB_SCHEMA,
     RUN_JOB_SCHEMA,
-    RUN_SCRIPT_SCHEMA,
     SEND_MESSAGE_SCHEMA,
     START_RUN_SCHEMA,
     STEER_RUN_SCHEMA,
@@ -276,30 +272,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
             _LOGGER.error("Failed to start run: %s", err)
             raise HomeAssistantError(f"Error starting run: {err}") from err
 
-    async def _handle_run_script(call: ServiceCall) -> ServiceResponse:
-        """Execute an allowlisted Hermes script or Oracle VM systemd unit."""
-        client, _, _, _ = _get_entry_context(hass)
-        mode = call.data["mode"]
-        target = call.data["target"]
-        args = call.data.get("args")
-        wait = bool(call.data.get("wait", True))
-        deliver = str(call.data.get("deliver", "local"))
-        thread_id = call.data.get("thread_id")
-        timeout = int(call.data.get("timeout", 120))
-        try:
-            return await client.async_run_script(
-                mode=mode,
-                target=target,
-                args=args,
-                wait=wait,
-                deliver=deliver,
-                thread_id=thread_id,
-                timeout=timeout,
-            )
-        except Exception as err:
-            _LOGGER.error("Failed to run %s %s: %s", mode, target, err)
-            raise HomeAssistantError(f"Error running {mode} {target}: {err}") from err
-
     async def _handle_get_run_status(call: ServiceCall) -> ServiceResponse:
         """Get status of an asynchronous agent run."""
         client, _, _, _ = _get_entry_context(hass)
@@ -387,7 +359,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
     _handle_diagnose_logs = _ai_handlers["diagnose_logs"]
     _handle_analyze_camera = _ai_handlers["analyze_camera"]
     _handle_notify = _ai_handlers["notify"]
-    _handle_get_briefing_context = _ai_handlers["get_briefing_context"]
 
     service_defs = [
         (SERVICE_NOTIFY, _handle_notify, NOTIFY_SCHEMA),
@@ -417,12 +388,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
         ),
         (SERVICE_DIAGNOSE_LOGS, _handle_diagnose_logs, DIAGNOSE_LOGS_SCHEMA),
         (SERVICE_ANALYZE_CAMERA, _handle_analyze_camera, ANALYZE_CAMERA_SCHEMA),
-        (SERVICE_RUN_SCRIPT, _handle_run_script, RUN_SCRIPT_SCHEMA),
-        (
-            "get_briefing_context",
-            _handle_get_briefing_context,
-            vol.Schema({vol.Optional("refresh", default=False): cv.boolean}),
-        ),
     ]
 
     for name, handler, schema in service_defs:
@@ -467,8 +432,6 @@ def async_unload_services(hass: HomeAssistant) -> None:
         SERVICE_ANALYZE_AUTOMATION,
         SERVICE_DIAGNOSE_LOGS,
         SERVICE_ANALYZE_CAMERA,
-        SERVICE_RUN_SCRIPT,
-        "get_briefing_context",
     ]:
         if hass.services.has_service(DOMAIN, service):
             hass.services.async_remove(DOMAIN, service)

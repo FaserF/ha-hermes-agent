@@ -97,29 +97,17 @@ SERVICE_ANALYZE_AUTOMATION: Final = "analyze_automation"
 SERVICE_DIAGNOSE_LOGS: Final = "diagnose_logs"
 SERVICE_ANALYZE_CAMERA: Final = "analyze_camera"
 SERVICE_CREATE_SESSION: Final = "create_session"
-SERVICE_RUN_SCRIPT: Final = "run_script"
 SERVICE_CREATE_JOB: Final = "create_job"
 SERVICE_UPDATE_JOB: Final = "update_job"
 SERVICE_DELETE_JOB: Final = "delete_job"
 SERVICE_LIST_JOBS: Final = "list_jobs"
-
-# Panel, PWA & OmniRoute Synergy options
-CONF_SHOW_IN_SIDEBAR: Final = "show_in_sidebar"
-CONF_ENABLE_PWA_MANIFEST: Final = "enable_pwa_manifest"
-CONF_OMNIROUTE_INTEGRATION: Final = "omniroute_integration"
-CONF_HUB_FLEET_URL: Final = "hub_fleet_url"
-
-DEFAULT_SHOW_IN_SIDEBAR: Final = True
-DEFAULT_ENABLE_PWA_MANIFEST: Final = True
-DEFAULT_OMNIROUTE_INTEGRATION: Final = "auto"
-DEFAULT_HUB_FLEET_URL: Final = ""
 
 DATA_SUGGESTIONS_SENSOR: Final = "suggestions_sensor"
 
 # Max tool calling iterations in conversation agent
 MAX_TOOL_ITERATIONS: Final = 10
 
-# System 1 Pre-Router & Dual-AI options (universally configurable, OmniRoute auto/* cascades)
+# System 1 Pre-Router & Dual-AI options (generic OpenAI-compatible endpoint)
 CONF_DUAL_AI_ENABLED: Final = "dual_ai_enabled"
 CONF_SYS1_API_URL: Final = "sys1_api_url"
 CONF_SYS1_API_KEY: Final = "sys1_api_key"
@@ -134,9 +122,9 @@ CONF_DUAL_AI_MAX_CHOICES: Final = "dual_ai_max_choices"
 CONF_DUAL_AI_FAST_CONFIRM: Final = "dual_ai_fast_confirm"
 
 DEFAULT_DUAL_AI_ENABLED: Final = False
-DEFAULT_SYS1_API_URL: Final = "http://omniroute:20128/v1"
+DEFAULT_SYS1_API_URL: Final = ""
 DEFAULT_SYS1_API_KEY: Final = ""
-DEFAULT_SYS1_MODEL: Final = "auto/system1-router"
+DEFAULT_SYS1_MODEL: Final = ""
 DEFAULT_SYS1_TEMPERATURE: Final = 0.0
 DEFAULT_SYS1_MAX_TOKENS: Final = 120
 DEFAULT_SYS1_TIMEOUT: Final = 15.0
