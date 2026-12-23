@@ -5,59 +5,23 @@ import logging
 import re
 from typing import Any
 
-import homeassistant.helpers.config_validation as cv
-import voluptuous as vol
 from homeassistant.components import camera
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
     ServiceResponse,
-    SupportsResponse,
 )
 from homeassistant.exceptions import HomeAssistantError
 
-from .client import HermesAgentClient
 from .const import (
-    CONF_AI_TASK_MAX_TOKENS,
     CONF_AI_TASK_MODEL,
-    CONF_AI_TASK_PROMPT,
-    CONF_AI_TASK_TEMPERATURE,
-    CONF_CHAT_MODEL,
-    DATA_CLIENT,
-    DATA_COORDINATOR,
     DATA_SUGGESTIONS_SENSOR,
-    DEFAULT_AI_TASK_MAX_TOKENS,
     DEFAULT_AI_TASK_MODEL,
-    DEFAULT_AI_TASK_PROMPT,
-    DEFAULT_AI_TASK_TEMPERATURE,
-    DEFAULT_CHAT_MODEL,
-    DOMAIN,
-    SERVICE_ANALYZE_AUTOMATION,
-    SERVICE_ANALYZE_CAMERA,
-    SERVICE_APPROVE_RUN,
-    SERVICE_CREATE_SESSION,
-    SERVICE_DELETE_SESSION,
-    SERVICE_DIAGNOSE_LOGS,
-    SERVICE_EXECUTE_AI_TASK,
-    SERVICE_FORK_SESSION,
-    SERVICE_GET_RUN_STATUS,
-    SERVICE_NOTIFY,
-    SERVICE_PAUSE_JOB,
-    SERVICE_REFRESH_STATUS,
-    SERVICE_RESUME_JOB,
-    SERVICE_RUN_JOB,
-    SERVICE_RUN_SCRIPT,
-    SERVICE_SEND_MESSAGE,
-    SERVICE_START_RUN,
-    SERVICE_STEER_RUN,
-    SERVICE_STOP_RUN,
-    SERVICE_SUGGEST_AUTOMATIONS,
 )
-from .coordinator import HermesAgentDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-from .service_schemas import *  # noqa: F403
+from .service_schemas import *  # noqa: F403, E402
 
 
 def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str, Any]:
