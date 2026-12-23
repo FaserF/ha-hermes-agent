@@ -96,7 +96,7 @@ Homeassistant custom integration to integrate your Hermes Agent instance (`v1.0.
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Hermes Agent** | `auto-discovery` | Autonomous triage, chat & webhook bridge |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
