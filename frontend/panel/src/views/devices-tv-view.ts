@@ -1,5 +1,5 @@
 import { html } from "lit";
-import type { TvScreensaverSettings } from "../../../shared/types";
+import type { TvScreensaverSettings } from "../../../types";
 
 export function renderDevicesTvView(
   settings: TvScreensaverSettings,
