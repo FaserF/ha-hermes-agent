@@ -37,7 +37,7 @@ import {
   submitIntegrationOptionsFlow,
   syncPanelUrl,
 } from "@faserf/ha-ui";
-import type { HassLike, HermesSnapshot, TvScreensaverSettings } from "../../shared/types";
+import type { HassLike, HermesSnapshot, TvScreensaverSettings } from "../../types";
 import { renderDevicesTvView } from "./views/devices-tv-view";
 import { type FleetState, renderFleetView } from "./views/fleet-view";
 import { type QueueTopoState, renderQueueTopologyView } from "./views/queue-topology-view";

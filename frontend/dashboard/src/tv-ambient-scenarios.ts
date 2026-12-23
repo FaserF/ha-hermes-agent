@@ -1,5 +1,5 @@
 import qrcode from "qrcode-generator";
-import type { HassLike } from "../../shared/types";
+import type { HassLike } from "../../types";
 
 export type TvScenario = "ambient" | "media" | "morning" | "night-clock" | "energy" | "news";
 

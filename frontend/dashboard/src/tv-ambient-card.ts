@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HassLike, TvInsightCard, TvScreensaverPayload, TvScreensaverSettings, TvWallpaper } from "../../shared/types";
+import type { HassLike, TvInsightCard, TvScreensaverPayload, TvScreensaverSettings, TvWallpaper } from "../../types";
 import { tvAmbientStyles } from "./tv-ambient-styles";
 import {
   SCENARIO_CYCLE,
