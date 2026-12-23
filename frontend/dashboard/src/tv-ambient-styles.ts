@@ -40,7 +40,7 @@ export const tvAmbientStyles = css`
   .pill { background: rgba(11,17,32,.44); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,.38); border-radius: 14px; padding: 0.7rem 1.25rem; font-size: clamp(1rem, 1.45vw, 1.22rem); font-weight: 600; color: #f8fafc; max-width: 48vw; }
   .pill.media { border-color: rgba(167,139,250,.55); }
   .pill.energy { border-color: rgba(52,211,153,.5); }
-  .insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin-bottom: 1rem; }
+  .insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin-top: auto; margin-bottom: 1rem; }
   .insights.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { background: rgba(11,17,32,.42); backdrop-filter: blur(16px); border: 1.2px solid rgba(56,189,248,.38); border-radius: 18px; padding: 1.05rem 1.35rem; }
   .card-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

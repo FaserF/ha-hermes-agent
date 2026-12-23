@@ -114,35 +114,69 @@ export function formatCalendarDateDe(rawStart: string, allDayFlag = false): { la
   return { label: s, isAllDay: allDayFlag, sortMs: Number.MAX_SAFE_INTEGER };
 }
 
+const WASTE_KEYWORDS = [
+  "restmüll", "restmuell", "gelber sack", "gelbe tonne", "papier", "papiertonne",
+  "biomüll", "biomuell", "biotonne", "müll", "muell", "abfuhr", "sperrmüll", "tonne",
+];
+
+function isWasteEvent(title: string): boolean {
+  const lower = title.trim().toLowerCase();
+  return WASTE_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+function isSameDay(aMs: number, b: Date): boolean {
+  const a = new Date(aMs);
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
 export function getSortedCalendarEvents(
   hass: HassLike | undefined,
   calendarEntities: string[],
+  now: Date = new Date(),
 ): Array<{ category: string; icon: string; title: string; subtitle: string; accent_hex: string }> {
-  const events: Array<{ title: string; subtitle: string; isAllDay: boolean; sortMs: number }> = [];
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const hour = now.getHours();
+  const events: Array<{ title: string; subtitle: string; category: string; accentHex: string; isAllDay: boolean; sortMs: number }> = [];
   for (const calId of calendarEntities) {
     const st = hass?.states?.[calId];
     const msg = st?.attributes?.message;
     if (typeof msg !== "string" || !msg.trim()) continue;
+    const title = msg.trim();
     const rawStart = typeof st?.attributes?.start_time === "string" ? st.attributes.start_time : "";
     const allDayFlag = Boolean(st?.attributes?.all_day);
     const { label, isAllDay, sortMs } = formatCalendarDateDe(rawStart, allDayFlag);
-    events.push({
-      title: msg.trim(),
-      subtitle: label || calId.replace("calendar.", ""),
-      isAllDay,
-      sortMs,
-    });
+    const waste = isWasteEvent(title);
+    if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, now) && hour >= 9) {
+      continue;
+    }
+    const desc = typeof st?.attributes?.description === "string" ? st.attributes.description.trim() : "";
+    const loc = typeof st?.attributes?.location === "string" ? st.attributes.location.trim() : "";
+    const extra = [desc, loc].filter(Boolean).join(" · ");
+    let category = isAllDay ? "KALENDER • GANZTÄGIG" : "KALENDER";
+    let subtitle = [label || calId.replace("calendar.", ""), extra].filter(Boolean).join(" · ");
+    let accentHex = "#A78BFA";
+    if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, now) && hour < 9) {
+      category = "HEUTE FRÜH • ABFUHR";
+      subtitle = `Abholung heute Morgen — Tonne prüfen! · ${label}`;
+      accentHex = "#F97316";
+    } else if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, tomorrow) && hour >= 17) {
+      category = "MORGEN FRÜH • ABFUHR";
+      subtitle = `Tonne rausstellen! · ${label}`;
+      accentHex = "#FB923C";
+    }
+    events.push({ title, subtitle, category, accentHex, isAllDay, sortMs });
   }
   events.sort((a, b) => {
     if (a.isAllDay !== b.isAllDay) return a.isAllDay ? 1 : -1;
     return a.sortMs - b.sortMs;
   });
   return events.map((ev) => ({
-    category: ev.isAllDay ? "KALENDER • GANZTÄGIG" : "KALENDER",
+    category: ev.category,
     icon: "📅",
     title: ev.title,
     subtitle: ev.subtitle,
-    accent_hex: "#A78BFA",
+    accent_hex: ev.accentHex,
   }));
 }
 
