@@ -51,9 +51,13 @@ async def test_llm_api_tools_and_ref_counting(monkeypatch) -> None:
 
     client = MagicMock()
     client.async_start_run = AsyncMock(return_value={"run_id": "r1"})
-    coord = MagicMock(last_update_success=True, data={"models": ["m1"], "skills": ["s1", "s2"]})
+    coord = MagicMock(
+        last_update_success=True, data={"models": ["m1"], "skills": ["s1", "s2"]}
+    )
     hass = MagicMock()
-    hass.data = {const.DOMAIN: {"e1": {const.DATA_CLIENT: client, const.DATA_COORDINATOR: coord}}}
+    hass.data = {
+        const.DOMAIN: {"e1": {const.DATA_CLIENT: client, const.DATA_COORDINATOR: coord}}
+    }
 
     rel1 = await llm_api.async_setup_llm_api(hass)
     rel2 = await llm_api.async_setup_llm_api(hass)
