@@ -73,6 +73,7 @@ PLATFORMS: Final[list[Platform | str]] = [
     Platform.SELECT,
     Platform.SWITCH,
     Platform.CALENDAR,
+    Platform.UPDATE,
     PLATFORM_AI_TASK,
 ]
 
