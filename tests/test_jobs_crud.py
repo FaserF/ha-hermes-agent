@@ -85,7 +85,6 @@ async def test_calendar_filters_events_by_range() -> None:
     assert window[0].summary == "Soon"
 
 
-
 async def test_register_and_invoke_job_crud_services() -> None:
     handlers = {}
     hass = MagicMock()
