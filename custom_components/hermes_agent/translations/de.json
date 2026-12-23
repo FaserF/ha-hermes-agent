@@ -73,6 +73,15 @@
           "dual_ai_granularity": "Gerätesteuerungs-Granularität",
           "dual_ai_max_choices": "Max. Entscheidungsoptionen (<= 255)",
           "dual_ai_fast_confirm": "Schnelle lokale Bestätigung (Hermes-Umweg überspringen)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       }
     }
