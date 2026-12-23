@@ -196,14 +196,18 @@ class MockConfigFlow:
         data: dict[str, Any],
         description: str | None = None,
         description_placeholders: dict[str, str] | None = None,
+        options: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "type": "create_entry",
             "title": title,
             "data": data,
             "description": description,
             "description_placeholders": description_placeholders,
         }
+        if options is not None:
+            result["options"] = options
+        return result
 
     def async_abort(self, *, reason: str) -> dict[str, Any]:
         return {"type": "abort", "reason": reason}
