@@ -15,9 +15,6 @@ All 4 services support optional response data (`SupportsResponse.OPTIONAL`) and 
 
 - `calendar.<entry>_scheduled_jobs` exposes upcoming non-paused Hermes Cron runs natively in Home Assistant Calendar.
 
-## Optional `ha-omniroute` Synergy
-
-
 ## PWA Support
 
 - Static panel assets include `manifest.webmanifest` (`display: standalone`, `start_url: /hermes-agent`) and a safe `sw.js` that caches only versioned files under `/api/hermes_agent/static/` (never authenticated API or WebSocket traffic).
