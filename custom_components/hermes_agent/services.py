@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import base64
 import logging
-import re
 from typing import Any
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
-from homeassistant.components import camera
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -27,7 +24,6 @@ from .const import (
     CONF_CHAT_MODEL,
     DATA_CLIENT,
     DATA_COORDINATOR,
-    DATA_SUGGESTIONS_SENSOR,
     DEFAULT_AI_TASK_MAX_TOKENS,
     DEFAULT_AI_TASK_MODEL,
     DEFAULT_AI_TASK_PROMPT,
@@ -56,10 +52,30 @@ from .const import (
     SERVICE_SUGGEST_AUTOMATIONS,
 )
 from .coordinator import HermesAgentDataUpdateCoordinator
+from .service_schemas import (
+    ANALYZE_AUTOMATION_SCHEMA,
+    ANALYZE_CAMERA_SCHEMA,
+    APPROVE_RUN_SCHEMA,
+    CREATE_SESSION_SCHEMA,
+    DELETE_SESSION_SCHEMA,
+    DIAGNOSE_LOGS_SCHEMA,
+    EXECUTE_AI_TASK_SCHEMA,
+    FORK_SESSION_SCHEMA,
+    GET_RUN_STATUS_SCHEMA,
+    NOTIFY_SCHEMA,
+    PAUSE_JOB_SCHEMA,
+    REFRESH_STATUS_SCHEMA,
+    RESUME_JOB_SCHEMA,
+    RUN_JOB_SCHEMA,
+    RUN_SCRIPT_SCHEMA,
+    SEND_MESSAGE_SCHEMA,
+    START_RUN_SCHEMA,
+    STEER_RUN_SCHEMA,
+    STOP_RUN_SCHEMA,
+    SUGGEST_AUTOMATIONS_SCHEMA,
+)
 
 _LOGGER = logging.getLogger(__name__)
-
-from .service_schemas import *  # noqa: F403
 
 
 def _get_entry_context(
@@ -364,6 +380,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ) from err
 
     from .services_ai import build_ai_handlers
+
     _ai_handlers = build_ai_handlers(hass, _get_entry_context)
     _handle_suggest_automations = _ai_handlers["suggest_automations"]
     _handle_analyze_automation = _ai_handlers["analyze_automation"]

@@ -22,12 +22,16 @@ class ModelNotFoundError(HermesAgentError):
     """Error to indicate requested model is not found."""
 
 
-from .client_part1 import _HermesAgentClientPart1Mixin
-from .client_part2 import _HermesAgentClientPart2Mixin
-from .client_part3 import _HermesAgentClientPart3Mixin
+from .client_part1 import _HermesAgentClientPart1Mixin  # noqa: E402
+from .client_part2 import _HermesAgentClientPart2Mixin  # noqa: E402
+from .client_part3 import _HermesAgentClientPart3Mixin  # noqa: E402
 
 
-class HermesAgentClient(_HermesAgentClientPart1Mixin, _HermesAgentClientPart2Mixin, _HermesAgentClientPart3Mixin):
+class HermesAgentClient(
+    _HermesAgentClientPart1Mixin,
+    _HermesAgentClientPart2Mixin,
+    _HermesAgentClientPart3Mixin,
+):
     """Client for interacting with Hermes Agent Gateway and API."""
 
     def __init__(
@@ -49,35 +53,3 @@ class HermesAgentClient(_HermesAgentClientPart1Mixin, _HermesAgentClientPart2Mix
         else:
             self._v1_url = f"{clean_url}/v1"
             self._root_url = clean_url
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
