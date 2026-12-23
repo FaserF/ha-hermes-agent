@@ -35,145 +35,80 @@ Homeassistant custom integration to integrate your Hermes Agent instance
 [🛡️ Security](https://faserf.github.io/ha-hermes-agent/security/) · [📄 Jobs And Pwa](https://faserf.github.io/ha-hermes-agent/jobs-and-pwa/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-Home Assistant custom integration for **Hermes Agent** (Nous Research). Seamlessly connects Home Assistant to your local or remote Hermes Agent instance, providing autonomous tool calling, multi-agent reasoning, voice conversation pipelines, scheduled jobs monitoring, multi-channel platform adapters (Telegram, Teams), and comprehensive system telemetry.
+<!-- readme:auto-start -->
 
----
+## 🏗️ Architecture Overview
 
-## 🌟 Key Features & Platforms
+Homeassistant custom integration to integrate your Hermes Agent instance (`v1.0.3-dev0`)
 
-### 1. 🗣️ Assist Voice & Conversation Agent (`conversation.hermes_agent_*`)
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-hermes-agent`
+- **HA Domain:** `hermes_agent` (`local_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
-- **Native LLM Tool / Intent Calling**: Control smart home devices, query states, trigger automations, and run scripts through Home Assistant's built-in LLM Assist API.
-- **Multi-Step Autonomous Reasoning**: Handles up to 10 sequential tool iterations to solve complex multi-device instructions.
-- **Configurable LLM Parameters**: Customize system prompts with Jinja2 template support, temperature, top_p, and token limits.
+## 📋 Prerequisites
 
-### 2. 🧠 Autonomous AI Task Engine (`ai_task.hermes_agent_*`)
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-- **Native Home Assistant AI Tasks**: Complies with Home Assistant's AI Task specifications (`GENERATE_DATA`, `GENERATE_IMAGE`, `SUPPORT_ATTACHMENTS`).
-- Power automation suggestions, blueprints, and analytical smart home summaries through autonomous reasoning.
+## 🚀 Quickstart
 
-### 3. 📊 Gateway & Agent Telemetry Sensors (`sensor.hermes_agent_*`)
-
-- **Real-Time Performance**:
-  - `sensor.hermes_agent_gateway_status`: Operational status of the agent gateway.
-  - `sensor.hermes_agent_system_state`: Current agent state (idle, busy, running).
-  - `sensor.hermes_agent_gateway_latency`: Roundtrip ping response latency in milliseconds.
-- **Agent Capacity & Workload**:
-  - `sensor.hermes_agent_available_models`: Count of registered models.
-  - `sensor.hermes_agent_active_agents`: Number of autonomous subagents currently running.
-  - `sensor.hermes_agent_active_sessions`: Active conversation sessions.
-  - `sensor.hermes_agent_scheduled_jobs`: Registered background jobs.
-  - `sensor.hermes_agent_installed_skills`: Skills and toolsets active on the gateway.
-- **Usage & Resource Analytics**:
-  - `sensor.hermes_agent_requests_today`: Total API requests handled today.
-  - `sensor.hermes_agent_messages_today`: Total chat messages processed today.
-  - `sensor.hermes_agent_tokens_today`: Total prompt and completion tokens consumed today.
-  - `sensor.hermes_agent_host_disk_usage`: Storage capacity utilized on the host.
-  - `sensor.hermes_agent_connected_platforms`: List of active platform connectors.
-  - `sensor.hermes_agent_version`: Hermes Agent software version.
-
-### 4. 🛡️ System & Adapter Binary Sensors (`binary_sensor.hermes_agent_*`)
-
-- **Connectivity & Health**:
-  - `binary_sensor.hermes_agent_connected`: Gateway reachable and answering requests.
-  - `binary_sensor.hermes_agent_problem`: Flags backend health warnings or failures.
-  - `binary_sensor.hermes_agent_busy`: Indicates ongoing autonomous processing.
-- **Platform Integrations**:
-  - `binary_sensor.hermes_agent_telegram_adapter`: Status of connected Telegram bot adapter.
-  - `binary_sensor.hermes_agent_teams_adapter`: Status of connected Microsoft Teams bot adapter.
-
-### 5. 🎛️ Dynamic Model Selectors (`select.hermes_agent_*`)
-
-- **`select.hermes_agent_conversation_model`**: Dynamically switch the conversation model on the fly without reloading or modifying configuration.
-- **`select.hermes_agent_ai_task_model`**: Dynamically switch the AI task reasoning model.
-
-### 6. ⚡ Autonomous Switches & Action Buttons (`switch` & `button`)
-
-- **`switch.hermes_agent_autonomous_execution`**: Toggle autonomous tool execution without user confirmation.
-- **`switch.hermes_agent_telemetry_reporting`**: Enable or disable continuous telemetry polling.
-- **`button.hermes_agent_refresh_gateway`**: Force an instant data refresh from the gateway.
-- **`button.hermes_agent_check_health`**: Execute an explicit health ping and update diagnostic attributes.
-
-### 7. 🤖 AI Automation Suggester & Diagnostics (`sensor` & services)
-
-- **`sensor.hermes_agent_automation_suggestions`**: Real-time sensor exposing the suggested description, ready-to-use YAML block, and processed entity count for dashboard Markdown cards.
-- **`hermes_agent.suggest_automations`**: Scans live entities across areas and domains, generates bespoke YAML automations, and posts persistent notifications in Home Assistant UI.
-- **`hermes_agent.analyze_automation`**: Deeply analyzes existing automations or YAML snippets for syntax errors, race conditions, edge cases, and performance gains.
-- **`hermes_agent.diagnose_logs`**: Analyzes system error logs or provided error traces to diagnose root causes and deliver step-by-step resolution plans.
-- **`hermes_agent.analyze_camera`**: Captures security camera frames and uses multimodal Hermes vision to inspect activities, risks, package deliveries, or persons.
-
-### 8. 🛠️ Session & Job Management Services
-
-- **`hermes_agent.create_session`**: Create autonomous conversation sessions with optional starting instructions.
-- **`hermes_agent.send_message`**: Send direct messages to specific sessions or chat directly.
-- **`hermes_agent.execute_ai_task`**: Run arbitrary reasoning or autonomous tasks with custom system prompt overrides.
-- **`hermes_agent.pause_job`**: Pause or resume scheduled background jobs.
-- **`hermes_agent.refresh_status`**: Programmatically trigger a coordinator status refresh.
-
----
-
-<!-- ha-marketplace:exclude-start -->
-## 🚀 Installation
-
-### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
-
-1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
-2. Navigate to **Integrations**, click the three dots in the upper right corner, and select **Custom repositories**.
-3. Add `https://github.com/FaserF/ha-hermes-agent` with category **Integration**.
-4. Search for **Hermes Agent**, click **Download**, and restart Home Assistant.
-
-### Option 2: Manual Installation
-
-1. Download the latest release zip from the [Releases page](https://github.com/FaserF/ha-hermes-agent/releases).
-2. Unpack and copy the `custom_components/hermes_agent/` directory into your Home Assistant `<config_dir>/custom_components/hermes_agent/`.
-3. Restart Home Assistant.
-
----
-<!-- ha-marketplace:exclude-end -->
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/hermes_agent` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Hermes Agent**.
 
 ## ⚙️ Configuration
 
-1. In Home Assistant, navigate to **Settings > Devices & Services > Add Integration**.
-2. Search for **Hermes Agent**.
-3. Fill in the connection settings:
-   - **API URL**: e.g., `http://100.64.0.1:8642` or `http://localhost:8642`
-   - **API Key**: Hermes Agent API key (optional if no authorization is configured).
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `api_url` | `config:user` | `string/auto` | API URL |
+| `api_key` | `config:user` | `string/auto` | API Key (optional) |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `chat_model` | `options:init` | `option` | Conversation Model |
+| `prompt` | `options:init` | `option` | Assist System Prompt |
+| `temperature` | `options:init` | `option` | Assist Temperature |
+| `top_p` | `options:init` | `option` | Assist Top P |
+| `max_tokens` | `options:init` | `option` | Assist Max Tokens |
+| `llm_hass_api` | `options:init` | `option` | Assist LLM API (Tool Calling) |
+| `ai_task_model` | `options:init` | `option` | AI Task Model |
+| `ai_task_prompt` | `options:init` | `option` | AI Task System Prompt |
+| `ai_task_temperature` | `options:init` | `option` | AI Task Temperature |
+| `ai_task_max_tokens` | `options:init` | `option` | AI Task Max Tokens |
+| `scan_interval` | `options:init` | `option` | Poll Interval (seconds) |
+| `dual_ai_enabled` | `options:init` | `option` | Enable System 1 Fast Pre-Router |
+| `sys1_api_url` | `options:init` | `option` | System 1 API URL (OmniRoute) |
+| `sys1_api_key` | `options:init` | `option` | System 1 API Key (optional) |
+| `sys1_model` | `options:init` | `option` | System 1 Router Cascade / Model |
+| `sys1_prompt` | `options:init` | `option` | System 1 Router Prompt |
+| `sys1_temperature` | `options:init` | `option` | System 1 Temperature |
+| `sys1_max_tokens` | `options:init` | `option` | System 1 Max Tokens |
+| `sys1_timeout` | `options:init` | `option` | System 1 Timeout (seconds) |
+| `dual_ai_exposed_only` | `options:init` | `option` | Assist-Exposed Entities Only (Security Filter) |
+| `dual_ai_granularity` | `options:init` | `option` | Device Control Granularity |
+| `dual_ai_max_choices` | `options:init` | `option` | Max Decision Choices (<= 255) |
+| `dual_ai_fast_confirm` | `options:init` | `option` | Fast Local Confirmation (Skip Hermes Roundtrip) |
 
-### Options Flow Settings
+## 🔌 Services & Endpoints
 
-Click **Configure** on the Hermes Agent integration card to fine-tune:
+**Home Assistant Services:** `hermes_agent.analyze_automation`, `hermes_agent.analyze_camera`, `hermes_agent.approve_run`, `hermes_agent.create_job`, `hermes_agent.create_session`, `hermes_agent.delete_job`, `hermes_agent.delete_session`, `hermes_agent.diagnose_logs`, `hermes_agent.execute_ai_task`, `hermes_agent.fork_session`, `hermes_agent.get_run_status`, `hermes_agent.list_jobs`, `hermes_agent.notify`, `hermes_agent.pause_job`, `hermes_agent.refresh_status`, `hermes_agent.resume_job`, `hermes_agent.run_job`, `hermes_agent.run_script`, `hermes_agent.send_message`, `hermes_agent.start_run`, `hermes_agent.steer_run`, `hermes_agent.stop_run`, `hermes_agent.suggest_automations`, `hermes_agent.update_job`
 
-- **Conversation Model**: Select default model for voice assist.
-- **Assist System Prompt**: Custom system prompt with Jinja2 templating support.
-- **Temperature & Top P**: Generation randomness controls.
-- **Max Tokens**: Token output ceiling.
-- **LLM Assist API**: Tool calling provider selection (`Assist`).
-- **AI Task Model & Prompt**: Model and prompt specifically for autonomous tasks.
+## 🔗 Automatic FaserF Ecosystem Connectors
 
----
-
-## 🧪 Testing & Quality Assurance
-
-This integration adheres to strict semantic versioning (`major.minor.patch`), robust linting with `ruff`, strict type checking with `mypy`, and 100% automated test coverage with `pytest` and `pytest-homeassistant-custom-component`.
-
-Run the test suite locally:
-
-```bash
-pytest tests/ -v
-```
-
----
-
-## 🔌 Recommended Hardware & Ecosystem Links
-
-| Device / Service | Integration Use Case | Link |
+| Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
-| **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
+| **Hermes Agent** | `auto-discovery` | Autonomous triage, chat & webhook bridge |
 
----
-<!-- readme:custom-end -->
+## 🛠️ Troubleshooting
+
+- `cannot_connect`: Failed to connect to Hermes Agent gateway. Check URL and network.
+- `invalid_auth`: Invalid API key or authentication token.
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
+
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
