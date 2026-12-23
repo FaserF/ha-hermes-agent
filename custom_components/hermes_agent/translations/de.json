@@ -429,40 +429,6 @@
         }
       }
     },
-    "run_script": {
-      "name": "Skript oder Unit ausführen",
-      "description": "Führt ein freigegebenes Hermes-Skript oder eine Oracle-VM-systemd-Unit aus.",
-      "fields": {
-        "mode": {
-          "name": "Modus",
-          "description": "Ausführungszieltyp (hermes_script oder systemd_unit)."
-        },
-        "target": {
-          "name": "Ziel",
-          "description": "Freigegebener Skriptdateiname oder systemd-Unit-Name."
-        },
-        "args": {
-          "name": "Argumente",
-          "description": "Optionale freigegebene CLI-Argumente."
-        },
-        "wait": {
-          "name": "Warten",
-          "description": "Auf Abschluss warten oder asynchron ausführen."
-        },
-        "deliver": {
-          "name": "Zustellungsziel",
-          "description": "Ausgabe-Zustellungsziel (local, telegram oder telegram:{chat_id})."
-        },
-        "thread_id": {
-          "name": "Thread-ID",
-          "description": "Optionale Telegram-Topic-/Thread-ID."
-        },
-        "timeout": {
-          "name": "Timeout",
-          "description": "Timeout in Sekunden (5-300)."
-        }
-      }
-    },
     "get_run_status": {
       "name": "Laufstatus abrufen",
       "description": "Ruft aktuellen Status und Ausgaben eines Agentenlaufs ab.",

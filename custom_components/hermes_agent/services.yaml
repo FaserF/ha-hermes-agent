@@ -1,28 +1,28 @@
 notify:
-  description: Send an AI-enriched or direct notification to Fabian via Hermes Telegram Bot.
+  description: Send an AI-enriched or direct notification to User via Hermes Telegram Bot.
   fields:
     message:
       description: The notification message body.
-      example: "Wäsche ist fertig!"
+      example: "Task complete!"
       required: true
       selector:
         text:
           multiline: true
     title:
       description: Optional title for the notification.
-      example: "Waschmaschine"
+      example: "Appliance"
       required: false
       selector:
         text: {}
     thread_id:
-      description: Target Telegram topic ID (default 305748 for Smart Home & Media).
-      example: "305748"
+      description: Target Telegram topic ID (default 1001 for General).
+      example: "1001"
       required: false
       selector:
         text: {}
     chat_id:
-      description: Target Telegram chat ID (defaults to Fabian).
-      example: "649657901"
+      description: Target Telegram chat ID (defaults to User).
+      example: "123456789"
       required: false
       selector:
         text: {}
@@ -322,66 +322,16 @@ start_run:
         text: {}
     deliver:
       description: Optional delivery target (local, telegram, or telegram:<chat_id>).
-      example: "telegram:649657901"
+      example: "telegram:123456789"
       required: false
       selector:
         text: {}
     thread_id:
       description: Optional Telegram topic/thread ID for delivery.
-      example: "305748"
+      example: "1001"
       required: false
       selector:
         text: {}
-
-run_script:
-  description: Execute an allowlisted Hermes script or Oracle VM systemd unit without LLM overhead.
-  fields:
-    mode:
-      description: Execution target type.
-      default: "hermes_script"
-      required: true
-      selector:
-        select:
-          options:
-            - "hermes_script"
-            - "systemd_unit"
-    target:
-      description: Allowlisted script filename or systemd .service unit name.
-      example: "cloud_pool_guard.py"
-      required: true
-      selector:
-        text: {}
-    args:
-      description: Optional allowlisted CLI arguments.
-      required: false
-      selector:
-        object: {}
-    wait:
-      description: Wait for completion (false returns immediately for long-running jobs).
-      default: true
-      required: false
-      selector:
-        boolean: {}
-    deliver:
-      description: Output delivery target (local, telegram, or telegram:<chat_id>).
-      default: "local"
-      required: false
-      selector:
-        text: {}
-    thread_id:
-      description: Optional Telegram topic/thread ID for delivery.
-      required: false
-      selector:
-        text: {}
-    timeout:
-      description: Execution timeout in seconds (5-300).
-      default: 120
-      required: false
-      selector:
-        number:
-          min: 5
-          max: 300
-          mode: box
 
 get_run_status:
   description: Retrieve status and outputs of an asynchronous agent run.

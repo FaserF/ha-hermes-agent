@@ -224,11 +224,13 @@ class _HermesAgentClientPart1Mixin:
         payload: dict[str, Any] = {
             "message": message,
             "title": title or "",
-            "thread_id": str(thread_id) if thread_id else "305748",
-            "chat_id": str(chat_id) if chat_id else "649657901",
             "enrich": bool(enrich),
             "disable_notification": bool(disable_notification),
         }
+        if thread_id:
+            payload["thread_id"] = str(thread_id)
+        if chat_id:
+            payload["chat_id"] = str(chat_id)
         if inline_keyboard is not None:
             payload["inline_keyboard"] = inline_keyboard
         if data:
@@ -257,73 +259,6 @@ class _HermesAgentClientPart1Mixin:
             LOGGER.warning("Primary /api/ha/notify failed (%s)", err)
 
         raise primary_error
-
-    async def async_get_briefing_context(
-        self, force_refresh: bool = False
-    ) -> dict[str, Any]:
-        """Fetch compact personalized Hermes briefing context without duplicating tokens in YAML."""
-        qs = "?refresh=1" if force_refresh else ""
-        url = f"{self._root_url}/api/ha/briefing-context{qs}"
-        headers = self._get_headers()
-        try:
-            async with asyncio.timeout(4.0):
-                async with self._session.get(url, headers=headers) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        return data if isinstance(data, dict) else {}
-        except Exception as err:
-            LOGGER.debug("Briefing context unavailable: %s", err)
-        return {}
-
-    async def async_run_script(
-        self,
-        mode: str,
-        target: str,
-        args: list[str] | None = None,
-        wait: bool = True,
-        deliver: str = "local",
-        thread_id: str | None = None,
-        timeout: int = 120,
-    ) -> dict[str, Any]:
-        """Execute an allowlisted Hermes script or Oracle VM systemd unit via /api/ha/exec."""
-        url = f"{self._root_url}/api/ha/exec"
-        headers = self._get_headers()
-        payload: dict[str, Any] = {
-            "mode": mode,
-            "target": target,
-            "args": args or [],
-            "wait": bool(wait),
-            "deliver": deliver or "local",
-            "timeout": int(timeout),
-        }
-        if thread_id:
-            payload["thread_id"] = str(thread_id)
-
-        client_timeout = max(float(timeout) + 15.0, 30.0) if wait else 30.0
-        try:
-            async with asyncio.timeout(client_timeout):
-                async with self._session.post(
-                    url, headers=headers, json=payload
-                ) as resp:
-                    if resp.status == 401:
-                        raise InvalidAuth("Invalid gateway API key (API_SERVER_KEY)")
-                    if resp.status == 403:
-                        text = await resp.text()
-                        raise HermesAgentError(
-                            f"Forbidden exec target {target}: {text}"
-                        )
-                    if resp.status not in (200, 202):
-                        text = await resp.text()
-                        raise HermesAgentError(
-                            f"HTTP {resp.status} running {mode} {target}: {text}"
-                        )
-                    return await resp.json()
-        except TimeoutError as err:
-            raise CannotConnect(f"Timeout executing {mode} {target}") from err
-        except aiohttp.ClientError as err:
-            raise CannotConnect(
-                f"ClientError executing {mode} {target}: {err}"
-            ) from err
 
     async def async_create_job(
         self,

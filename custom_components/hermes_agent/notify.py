@@ -66,8 +66,8 @@ class HermesAgentNotifyEntity(
     ) -> None:
         """Send message via Hermes Agent to Telegram."""
         data = kwargs.get("data") or {}
-        thread_id = data.get("thread_id") or kwargs.get("target") or "305748"
-        chat_id = data.get("chat_id") or "649657901"
+        thread_id = data.get("thread_id") or kwargs.get("target")
+        chat_id = data.get("chat_id")
         enrich = data.get("enrich", True)
         inline_keyboard = data.get("inline_keyboard")
         disable_notification = data.get("disable_notification", False)
@@ -76,8 +76,8 @@ class HermesAgentNotifyEntity(
             await self._client.async_send_notification(
                 message=message,
                 title=title,
-                thread_id=str(thread_id),
-                chat_id=str(chat_id),
+                thread_id=str(thread_id) if thread_id else None,
+                chat_id=str(chat_id) if chat_id else None,
                 enrich=bool(enrich),
                 inline_keyboard=inline_keyboard,
                 disable_notification=bool(disable_notification),

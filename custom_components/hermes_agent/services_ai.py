@@ -317,8 +317,8 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
         client, _, _, _ = _get_entry_context(hass)
         message = call.data["message"]
         title = call.data.get("title")
-        thread_id = call.data.get("thread_id", "305748")
-        chat_id = call.data.get("chat_id", "649657901")
+        thread_id = call.data.get("thread_id")
+        chat_id = call.data.get("chat_id")
         enrich = call.data.get("enrich", True)
         inline_keyboard = call.data.get("inline_keyboard")
         disable_notification = call.data.get("disable_notification", False)
@@ -341,19 +341,10 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
             )
             raise HomeAssistantError(f"Hermes Agent notify error: {err}") from err
 
-    async def _handle_get_briefing_context(call: ServiceCall) -> ServiceResponse:
-        """Fetch compact personalized Hermes briefing context for HA morning/evening briefings."""
-        client, _, _, _ = _get_entry_context(hass)
-        force = bool(call.data.get("refresh", False))
-        return await client.async_get_briefing_context(force_refresh=force)
-
-    # Register all services
-
     return {
         "suggest_automations": _handle_suggest_automations,
         "analyze_automation": _handle_analyze_automation,
         "diagnose_logs": _handle_diagnose_logs,
         "analyze_camera": _handle_analyze_camera,
         "notify": _handle_notify,
-        "get_briefing_context": _handle_get_briefing_context,
     }
