@@ -169,9 +169,7 @@ class HermesAgentDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "model_options": model_options,
             }
         except CannotConnect as err:
-            raise UpdateFailedUnreachable(
-                f"Cannot reach Hermes Agent: {err}"
-            ) from err
+            raise UpdateFailedUnreachable(f"Cannot reach Hermes Agent: {err}") from err
         except (InvalidAuth, HermesAgentError) as err:
             raise UpdateFailed(f"Error communicating with Hermes Agent: {err}") from err
         except Exception as err:

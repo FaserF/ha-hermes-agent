@@ -260,9 +260,7 @@ class _HermesAgentClientPart1Mixin:
         eff_checklist = (
             checklist if checklist is not None else merged_data.get("checklist")
         )
-        eff_feedback = (
-            feedback if feedback is not None else merged_data.get("feedback")
-        )
+        eff_feedback = feedback if feedback is not None else merged_data.get("feedback")
         if eff_feedback is None and eff_tier == "normal":
             eff_feedback = True
         eff_effect = effect if effect is not None else merged_data.get("effect")

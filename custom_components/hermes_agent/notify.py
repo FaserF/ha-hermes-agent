@@ -95,7 +95,9 @@ class HermesAgentNotifyEntity(
         if feedback is None and triage_tier == "normal":
             feedback = True
         effect = data.get("effect") or kwargs.get("effect")
-        parse_mode = data.get("parse_mode", kwargs.get("parse_mode", DEFAULT_PARSE_MODE))
+        parse_mode = data.get(
+            "parse_mode", kwargs.get("parse_mode", DEFAULT_PARSE_MODE)
+        )
 
         try:
             await self._client.async_send_notification(
