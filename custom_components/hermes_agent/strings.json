@@ -106,9 +106,6 @@
       "sessions_count": {
         "name": "Active Sessions"
       },
-      "telegram_sessions": {
-        "name": "Telegram Sessions"
-      },
       "jobs_count": {
         "name": "Scheduled Jobs"
       },
@@ -170,9 +167,6 @@
       },
       "busy": {
         "name": "Gateway Busy"
-      },
-      "telegram_connected": {
-        "name": "Telegram Adapter"
       },
       "teams_connected": {
         "name": "Teams Adapter"

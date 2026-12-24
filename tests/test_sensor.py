@@ -120,16 +120,17 @@ async def test_sensor_native_values(mock_config_entry):
 
     mock_coord.data.update(
         {
-            "telegram_sessions_count": 3,
             "sessions_count": 50,
-            "sessions_by_source": {"telegram": 3, "cron": 47},
-            "latest_telegram_session": {"id": "tg_123"},
+            "sessions_by_source": {"aegisbot": 3, "cron": 47},
         }
     )
-    desc_tg = next(d for d in SENSOR_DESCRIPTIONS if d.key == "telegram_sessions")
-    sensor_tg = HermesAgentSensor(mock_coord, mock_config_entry, desc_tg)
-    assert sensor_tg.native_value == 3
-    assert sensor_tg.extra_state_attributes["latest_telegram"] == {"id": "tg_123"}
+    desc_sessions = next(d for d in SENSOR_DESCRIPTIONS if d.key == "sessions_count")
+    sensor_sessions = HermesAgentSensor(mock_coord, mock_config_entry, desc_sessions)
+    assert sensor_sessions.native_value == 50
+    assert sensor_sessions.extra_state_attributes["sessions_by_source"] == {
+        "aegisbot": 3,
+        "cron": 47,
+    }
 
 
 @pytest.mark.asyncio

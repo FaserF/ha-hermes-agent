@@ -57,16 +57,6 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[HermesAgentBinarySensorEntityDescription, ...]
         extra_fn=lambda data: {"active_agents": data.get("active_agents", 0)},
     ),
     HermesAgentBinarySensorEntityDescription(
-        key="telegram_connected",
-        name="Telegram Adapter",
-        translation_key="telegram_connected",
-        icon="mdi:telegram",
-        is_on_fn=lambda data: (
-            data.get("platforms", {}).get("telegram", {}).get("state") == "connected"
-        ),
-        extra_fn=lambda data: data.get("platforms", {}).get("telegram", {}),
-    ),
-    HermesAgentBinarySensorEntityDescription(
         key="teams_connected",
         name="Teams Adapter",
         translation_key="teams_connected",

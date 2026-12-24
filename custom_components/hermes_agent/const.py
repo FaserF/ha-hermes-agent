@@ -69,7 +69,6 @@ PLATFORMS: Final[list[Platform | str]] = [
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
-    Platform.NOTIFY,
     Platform.SELECT,
     Platform.SWITCH,
     Platform.CALENDAR,
