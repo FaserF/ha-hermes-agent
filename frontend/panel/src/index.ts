@@ -2,16 +2,10 @@ import { LitElement, html, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import repoMeta from "virtual:ha-repo-meta";
 import {
-  resolveInitialPanelRoute,
-  reloadIntegrationConfigEntry,
   extractFlowValues,
-  type AboutViewState,
-  type ConfigHassApi,
-  type ConfigViewState,
-  type HaChatMessage,
-  type HaNavItem,
   fetchOpenGitHubIssues,
   haAboutStyles,
+  haChartStyles,
   haChatStyles,
   haConfigStyles,
   haControlStyles,
@@ -21,23 +15,30 @@ import {
   isFlowDirty,
   loadIntegrationOptionsFlow,
   navigateToHaPath,
+  reloadIntegrationConfigEntry,
   renderAboutView,
+  renderAsyncView,
   renderChatComposer,
   renderChatThread,
   renderConfigView,
   renderConnectionPulse,
-  renderEmptyState,
   renderHaNav,
   renderHaTopBar,
-  renderHeroCard,
-  renderSearchFilterBar,
-  renderSkeletonCards,
-  renderStatusPill,
   renderToast,
+  resolveInitialPanelRoute,
   submitIntegrationOptionsFlow,
   syncPanelUrl,
+  type AboutViewState,
+  type ConfigHassApi,
+  type ConfigViewState,
+  type HaChatMessage,
+  type HaNavItem,
 } from "@faserf/ha-ui";
 import type { HassLike, HermesSnapshot } from "../../types";
+import { appendHistoryPoint, findNumericState } from "./helpers";
+import { renderJobsTab } from "./jobs-tab";
+import { renderOverviewTab } from "./overview-tab";
+import { hermesPanelStyles } from "./styles";
 
 type TabId = "chat" | "overview" | "jobs" | "system";
 
@@ -48,13 +49,15 @@ export class HermesAgentPanel extends LitElement {
     haPanelShellStyles,
     haUiPrimitiveStyles,
     haControlStyles,
+    haChartStyles,
     haAboutStyles,
     haConfigStyles,
     ...haChatStyles,
+    hermesPanelStyles,
   ];
 
   @property({ attribute: false }) public hass?: HassLike & ConfigHassApi;
-  @state() private _tab: TabId = "chat";
+  @state() private _tab: TabId = "overview";
   @state() private _sysTab: "config" | "about" = "config";
   @state() private _snap?: HermesSnapshot;
   @state() private _prompt = "";
@@ -65,12 +68,15 @@ export class HermesAgentPanel extends LitElement {
   @state() private _sending = false;
   @state() private _msg = "";
   @state() private _err = "";
+  @state() private _selectedDonut: number | null = null;
+  @state() private _latencyHistory: number[] = [];
+  @state() private _jobsHistory: number[] = [];
+  @state() private _sessionsHistory: number[] = [];
   @state() private _about: AboutViewState = {
     subTab: "overview",
     readmeSectionId: repoMeta.readmeSections[0]?.id ?? "overview",
   };
   @state() private _cfg: ConfigViewState = { values: {} };
-
   @state() private _preferredEntryId?: string;
 
   connectedCallback(): void {
@@ -80,6 +86,8 @@ export class HermesAgentPanel extends LitElement {
       this._tab = "system";
       this._sysTab = initial.sysTab;
       this._preferredEntryId = initial.entryId;
+    } else if (initial.tab === "overview") {
+      this._tab = "overview";
     }
   }
 
@@ -97,7 +105,46 @@ export class HermesAgentPanel extends LitElement {
     this._busy = true;
     this._err = "";
     try {
-      this._snap = await this.hass.callWS<HermesSnapshot>({ type: "hermes_agent/snapshot" });
+      const snap = await this.hass.callWS<HermesSnapshot>({ type: "hermes_agent/snapshot" });
+      this._snap = snap;
+      this._jobsHistory = appendHistoryPoint(this._jobsHistory, snap.jobs.length);
+      this._sessionsHistory = appendHistoryPoint(this._sessionsHistory, snap.sessions.length);
+      const lat = findNumericState(this.hass, "_latency_ms");
+      if (lat !== null) {
+        this._latencyHistory = appendHistoryPoint(this._latencyHistory, lat);
+      }
+    } catch (err) {
+      this._err = err instanceof Error ? err.message : String(err);
+    } finally {
+      this._busy = false;
+    }
+  }
+
+  private async _refreshGateway(): Promise<void> {
+    if (!this.hass) return;
+    this._busy = true;
+    this._err = "";
+    try {
+      if (this.hass.callService) {
+        await this.hass.callService("hermes_agent", "refresh_status");
+      }
+      this._msg = "Gateway refresh requested.";
+      await this._load();
+    } catch (err) {
+      this._err = err instanceof Error ? err.message : String(err);
+    } finally {
+      this._busy = false;
+    }
+  }
+
+  private async _toggleEntity(entityId: string): Promise<void> {
+    if (!this.hass?.callService) return;
+    this._busy = true;
+    this._err = "";
+    try {
+      await this.hass.callService("switch", "toggle", { entity_id: entityId });
+      this._msg = `Toggled ${entityId}.`;
+      await this._load();
     } catch (err) {
       this._err = err instanceof Error ? err.message : String(err);
     } finally {
@@ -164,11 +211,7 @@ export class HermesAgentPanel extends LitElement {
     if (!this.hass || !flowId) return;
     this._cfg = { ...this._cfg, saving: true, error: "", savedMsg: "" };
     try {
-      const next = await submitIntegrationOptionsFlow(
-        this.hass as any,
-        flowId,
-        overrideValues ?? this._cfg.values,
-      );
+      const next = await submitIntegrationOptionsFlow(this.hass as any, flowId, overrideValues ?? this._cfg.values);
       if (next.type === "form" || next.type === "menu") {
         const hist = [...(this._cfg.stepHistory ?? []), next.step_id || next.type];
         this._cfg = {
@@ -208,83 +251,55 @@ export class HermesAgentPanel extends LitElement {
     }
   }
 
-  private _selectTab(id: TabId): void {
-    this._tab = id;
-  }
-
-  private _renderOverview() {
-    const s = this._snap;
-    if (!s) return renderSkeletonCards(4, 90);
-    return html`
-      <div class="ha-tab-enter">
-        ${renderHeroCard({
-          eyebrow: "Hermes Agent Daemon",
-          value: s.online ? "Online" : "Offline",
-          subtitle: `${s.models_count} models · ${s.skills_count} skills · ${s.toolsets_count} toolsets`,
-          badge: renderStatusPill(s.online ? "Healthy" : "Unreachable", s.online ? "pos" : "neg"),
-          actions: html`<button class="ha-ui-btn primary" @click=${() => (this._tab = "chat")}>Open Chat</button>`,
-        })}
-        <div class="ha-kpi-grid">
-          <div class="ha-glass-card"><div class="ha-hero-eyebrow">Models</div><div style="font-size:1.5rem;font-weight:800;margin-top:4px">${s.models_count}</div></div>
-          <div class="ha-glass-card"><div class="ha-hero-eyebrow">Skills</div><div style="font-size:1.5rem;font-weight:800;margin-top:4px">${s.skills_count}</div></div>
-          <div class="ha-glass-card"><div class="ha-hero-eyebrow">Sessions</div><div style="font-size:1.5rem;font-weight:800;margin-top:4px">${s.sessions.length}</div></div>
-          <div class="ha-glass-card"><div class="ha-hero-eyebrow">Scheduled Jobs</div><div style="font-size:1.5rem;font-weight:800;margin-top:4px">${s.jobs.length}</div></div>
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderJobs() {
-    const jobs = this._snap?.jobs ?? [];
-    const q = this._jobQuery.trim().toLowerCase();
-    const filtered = jobs.filter((j) => {
-      const enabled = j.enabled !== false;
-      if (this._jobFilter === "active" && !enabled) return false;
-      if (this._jobFilter === "paused" && enabled) return false;
-      if (!q) return true;
-      return `${j.name || ""} ${j.id || ""} ${j.job_id || ""}`.toLowerCase().includes(q);
-    });
-    return html`
-      <div class="ha-tab-enter">
-        ${renderSearchFilterBar({
-          query: this._jobQuery,
-          placeholder: "Filter scheduled jobs...",
-          onQueryChange: (v) => (this._jobQuery = v),
-          activeChip: this._jobFilter,
-          onChipChange: (c) => (this._jobFilter = c),
-          chips: [
-            { id: "all", label: "All", count: jobs.length },
-            { id: "active", label: "Enabled", count: jobs.filter((j) => j.enabled !== false).length },
-            { id: "paused", label: "Paused", count: jobs.filter((j) => j.enabled === false).length },
-          ],
-        })}
-        ${filtered.length === 0
-          ? renderEmptyState({ title: "No Jobs Found", subtitle: "No scheduled Hermes jobs match your filter." })
-          : filtered.map((j) => {
-              const jid = j.id || j.job_id || "";
-              const paused = j.enabled === false;
-              return html`
-                <div class="ha-glass-card interactive" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-                  <div>
-                    <strong>${j.name || jid}</strong>
-                    <div style="margin-top:4px">${renderStatusPill(j.status || (paused ? "Paused" : "Enabled"), paused ? "warn" : "pos")}</div>
-                  </div>
-                  <div style="display:flex;gap:8px">
-                    <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._job(jid, "run")}>Run</button>
-                    <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._job(jid, paused ? "resume" : "pause")}>${paused ? "Resume" : "Pause"}</button>
-                  </div>
-                </div>
-              `;
-            })}
-      </div>
-    `;
+  private _renderAsyncSection(mode: "overview" | "jobs") {
+    return renderAsyncView<HermesSnapshot>(
+      {
+        loading: this._busy && !this._snap,
+        error: !this._snap && this._err ? this._err : undefined,
+        data: this._snap,
+        isEmpty: (s) => !s,
+      },
+      {
+        skeletonCount: 4,
+        skeletonHeight: "5.5rem",
+        skeletonLabel: "Loading Hermes Agent status…",
+        errorHeading: "Could not reach Hermes Agent",
+        onRetry: () => void this._load(),
+        renderData: (snap) =>
+          mode === "overview"
+            ? renderOverviewTab({
+                snap,
+                hass: this.hass,
+                busy: this._busy,
+                selectedDonut: this._selectedDonut,
+                latencyHistory: this._latencyHistory,
+                jobsHistory: this._jobsHistory,
+                sessionsHistory: this._sessionsHistory,
+                onSelectDonut: (idx) => (this._selectedDonut = idx),
+                onOpenChat: () => (this._tab = "chat"),
+                onOpenJobs: () => (this._tab = "jobs"),
+                onRefreshGateway: () => void this._refreshGateway(),
+                onToggleEntity: (eid) => void this._toggleEntity(eid),
+              })
+            : renderJobsTab({
+                snap,
+                jobQuery: this._jobQuery,
+                jobFilter: this._jobFilter,
+                busy: this._busy,
+                onQueryChange: (v) => (this._jobQuery = v),
+                onFilterChange: (c) => (this._jobFilter = c),
+                onJobAction: (jid, act) => void this._job(jid, act),
+              }),
+      },
+    );
   }
 
   protected render() {
     const s = this._snap;
-    const tabs: HaNavItem<"chat" | "overview" | "jobs">[] = [
-      { id: "chat", label: "Chat", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>` },
+    const locale = (this.hass as any)?.locale?.language?.toLowerCase().startsWith("de") || (this.hass as any)?.language?.toLowerCase().startsWith("de") ? "de" : "en";
+    const tabs: HaNavItem<"overview" | "chat" | "jobs">[] = [
       { id: "overview", label: "Overview", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>` },
+      { id: "chat", label: "Chat", icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>` },
       { id: "jobs", label: "Jobs", badge: s?.jobs.length || undefined, icon: svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>` },
     ];
     const icon = svg`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2z"/></svg>`;
@@ -293,8 +308,8 @@ export class HermesAgentPanel extends LitElement {
         host: this,
         title: "Hermes Agent",
         icon,
-        showBack: this._tab !== "chat",
-        onBack: () => (this._tab = "chat"),
+        showBack: this._tab !== "overview",
+        onBack: () => (this._tab = "overview"),
         actions: html`
           ${s ? renderConnectionPulse(s.online, s.online ? "Online" : "Offline") : nothing}
           <button class="ha-icon-btn" ?disabled=${this._busy} title="Refresh" aria-label="Refresh" @click=${() => this._load()}>
@@ -320,9 +335,9 @@ export class HermesAgentPanel extends LitElement {
               </div>
             `
           : this._tab === "overview"
-            ? this._renderOverview()
+            ? this._renderAsyncSection("overview")
             : this._tab === "jobs"
-              ? this._renderJobs()
+              ? this._renderAsyncSection("jobs")
               : html`
                   <div class="ha-subtabs">
                     <button class="ha-subtab ${this._sysTab === "config" ? "active" : ""}" @click=${() => this._openSystem("config")}>Integration Config</button>
@@ -335,17 +350,9 @@ export class HermesAgentPanel extends LitElement {
                       }, () => void this._saveConfig(), (eid) => void this._loadConfig(eid), this, {
                         meta: repoMeta,
                         hass: this.hass as any,
-                        locale: (this.hass as any)?.locale?.language?.toLowerCase().startsWith("de") || (this.hass as any)?.language?.toLowerCase().startsWith("de") ? "de" : "en",
-                        onToggleInfo: (key) =>
-                          (this._cfg = {
-                            ...this._cfg,
-                            openInfoKeys: { ...this._cfg.openInfoKeys, [key]: !this._cfg.openInfoKeys?.[key] },
-                          }),
-                        onToggleSecret: (key) =>
-                          (this._cfg = {
-                            ...this._cfg,
-                            revealedSecrets: { ...this._cfg.revealedSecrets, [key]: !this._cfg.revealedSecrets?.[key] },
-                          }),
+                        locale,
+                        onToggleInfo: (key) => (this._cfg = { ...this._cfg, openInfoKeys: { ...this._cfg.openInfoKeys, [key]: !this._cfg.openInfoKeys?.[key] } }),
+                        onToggleSecret: (key) => (this._cfg = { ...this._cfg, revealedSecrets: { ...this._cfg.revealedSecrets, [key]: !this._cfg.revealedSecrets?.[key] } }),
                         onSelectMenu: (nextStepId) => void this._saveConfig({ next_step_id: nextStepId }),
                         onBackStep: () => void this._loadConfig(this._cfg.selectedEntryId),
                         onOpenReadme: (sectionId) => {
@@ -361,14 +368,14 @@ export class HermesAgentPanel extends LitElement {
                         syncPanelUrl({ tab: "system", sysTab: "about", aboutSubTab: this._about.subTab, readmeSectionId: this._about.readmeSectionId });
                         if (patch.subTab === "issues" && !this._about.issues && !this._about.issuesLoading) void this._loadIssues();
                       }, () => void this._loadIssues(), {
-                        locale: (this.hass as any)?.locale?.language?.toLowerCase().startsWith("de") || (this.hass as any)?.language?.toLowerCase().startsWith("de") ? "de" : "en",
+                        locale,
                         onNavigateHa: (path) => navigateToHaPath(path),
                         onCopyText: (text) => { void navigator.clipboard?.writeText(text); },
                         onOpenSettings: () => this._openSystem("config"),
                       })}
                 `}
       </div>
-      ${renderHaNav(tabs, this._tab === "system" ? "chat" : this._tab, (id) => this._selectTab(id), "Hermes sections", {
+      ${renderHaNav(tabs, this._tab === "system" ? "overview" : this._tab, (id) => (this._tab = id), "Hermes sections", {
         active: this._tab === "system",
         label: "Config & About",
         onClick: () => this._openSystem(this._sysTab),

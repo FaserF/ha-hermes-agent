@@ -1,0 +1,162 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:robot-outline"
+      },
+      "gateway_state": {
+        "default": "mdi:server-network"
+      },
+      "latency_ms": {
+        "default": "mdi:timer-outline"
+      },
+      "latency_p95_ms": {
+        "default": "mdi:speedometer"
+      },
+      "models_count": {
+        "default": "mdi:brain"
+      },
+      "active_agents": {
+        "default": "mdi:account-multiple-outline"
+      },
+      "sessions_count": {
+        "default": "mdi:chat-processing-outline"
+      },
+      "jobs_count": {
+        "default": "mdi:calendar-clock"
+      },
+      "next_scheduled_job": {
+        "default": "mdi:clock-fast"
+      },
+      "pending_approvals": {
+        "default": "mdi:shield-alert-outline"
+      },
+      "skills_count": {
+        "default": "mdi:puzzle-outline"
+      },
+      "requests_today": {
+        "default": "mdi:swap-vertical"
+      },
+      "messages_today": {
+        "default": "mdi:message-text-outline"
+      },
+      "tokens_today": {
+        "default": "mdi:counter"
+      },
+      "disk_usage": {
+        "default": "mdi:harddisk"
+      },
+      "disk_free_gb": {
+        "default": "mdi:database-outline"
+      },
+      "active_runs": {
+        "default": "mdi:run-fast"
+      },
+      "toolsets_count": {
+        "default": "mdi:tools"
+      },
+      "latest_job_status": {
+        "default": "mdi:clipboard-check-outline"
+      },
+      "readiness": {
+        "default": "mdi:check-decagram-outline"
+      },
+      "connected_platforms": {
+        "default": "mdi:lan-connect"
+      },
+      "version": {
+        "default": "mdi:tag-outline"
+      },
+      "automation_suggestions": {
+        "default": "mdi:creation-outline"
+      }
+    },
+    "binary_sensor": {
+      "connectivity": {
+        "default": "mdi:connection"
+      },
+      "problem": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "busy": {
+        "default": "mdi:progress-clock"
+      },
+      "teams_connected": {
+        "default": "mdi:microsoft-teams"
+      },
+      "webhook_connected": {
+        "default": "mdi:webhook"
+      },
+      "homeassistant_connected": {
+        "default": "mdi:home-assistant"
+      },
+      "storage_problem": {
+        "default": "mdi:harddisk-remove"
+      }
+    },
+    "button": {
+      "refresh_gateway": {
+        "default": "mdi:refresh"
+      },
+      "check_health": {
+        "default": "mdi:heart-pulse"
+      }
+    },
+    "select": {
+      "chat_model": {
+        "default": "mdi:robot"
+      },
+      "ai_task_model": {
+        "default": "mdi:brain"
+      }
+    },
+    "switch": {
+      "autonomous_execution": {
+        "default": "mdi:robot-confused-outline"
+      },
+      "telemetry": {
+        "default": "mdi:chart-timeline-variant"
+      }
+    },
+    "calendar": {
+      "jobs_calendar": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "conversation": {
+      "assist": {
+        "default": "mdi:chat-outline"
+      }
+    },
+    "ai_task": {
+      "task_engine": {
+        "default": "mdi:auto-fix"
+      }
+    }
+  },
+  "services": {
+    "notify": "mdi:bell-outline",
+    "execute_ai_task": "mdi:auto-fix",
+    "send_message": "mdi:send-outline",
+    "create_session": "mdi:chat-plus-outline",
+    "suggest_automations": "mdi:creation-outline",
+    "analyze_automation": "mdi:magnify-scan",
+    "diagnose_logs": "mdi:file-search-outline",
+    "analyze_camera": "mdi:camera-outline",
+    "refresh_status": "mdi:refresh",
+    "pause_job": "mdi:pause-circle-outline",
+    "resume_job": "mdi:play-circle-outline",
+    "run_job": "mdi:play-outline",
+    "start_run": "mdi:rocket-launch-outline",
+    "get_run_status": "mdi:information-outline",
+    "stop_run": "mdi:stop-circle-outline",
+    "steer_run": "mdi:steering",
+    "approve_run": "mdi:check-circle-outline",
+    "fork_session": "mdi:source-branch",
+    "delete_session": "mdi:delete-outline",
+    "create_job": "mdi:calendar-plus",
+    "update_job": "mdi:calendar-edit",
+    "delete_job": "mdi:calendar-remove",
+    "list_jobs": "mdi:format-list-bulleted"
+  }
+}

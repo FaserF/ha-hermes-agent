@@ -13,9 +13,9 @@ export class HermesStatusCard extends LitElement {
     .title { font-weight: 600; font-size: 1.05rem; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .box { background: var(--secondary-background-color); padding: 8px; border-radius: 8px; text-align: center; }
-    .val { font-weight: 700; color: var(--primary-color); font-size: 1.1rem; }
-    .lbl { font-size: 0.75rem; color: var(--secondary-text-color); }
-    a { color: var(--primary-color); text-decoration: none; font-size: 0.85rem; }
+    .val { font-weight: 700; color: var(--faserf-accent, var(--primary-color)); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+    .lbl { font-size: 0.75rem; color: var(--faserf-text-muted, var(--secondary-text-color)); }
+    a { color: var(--faserf-accent, var(--primary-color)); text-decoration: none; font-size: 0.85rem; }
   `;
 
   public setConfig(config: Record<string, unknown>): void {
@@ -59,7 +59,7 @@ export class HermesPromptFeature extends LitElement {
   static styles = css`
     .row { display: flex; gap: 6px; padding-top: 6px; }
     input { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-size: 0.85rem; }
-    button { border: none; border-radius: 8px; padding: 6px 12px; background: var(--primary-color); color: var(--text-primary-color, #fff); cursor: pointer; font: inherit; font-size: 0.85rem; }
+    button { border: none; border-radius: var(--faserf-radius-sm, 8px); padding: 6px 12px; background: var(--faserf-accent, var(--primary-color)); color: var(--faserf-accent-contrast, var(--text-primary-color)); cursor: pointer; font: inherit; font-size: 0.85rem; }
   `;
 
   private async _send(): Promise<void> {
