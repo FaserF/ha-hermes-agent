@@ -18,6 +18,7 @@ from .const import (
     DATA_SUGGESTIONS_SENSOR,
     DEFAULT_AI_TASK_MODEL,
 )
+from .notify import async_delegate_notification
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -313,7 +314,7 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
             ) from err
 
     async def _handle_notify(call: ServiceCall) -> ServiceResponse:
-        """Send enriched Bot API 9.x notification to Telegram via Hermes Agent."""
+        """Delegate outbound Bot API 9.x notification to AegisBot smart_notify."""
         client, _, _, _ = _get_entry_context(hass)
         message = call.data["message"]
         title = call.data.get("title")
@@ -330,11 +331,11 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
             or "normal"
         )
         feedback = call.data.get("feedback", extra_data.get("feedback"))
-        if feedback is None and triage_tier == "normal":
-            feedback = True
 
         try:
-            return await client.async_send_notification(
+            return await async_delegate_notification(
+                hass,
+                client,
                 message=message,
                 title=title,
                 thread_id=thread_id,

@@ -4,6 +4,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from custom_components.hermes_agent.autopilot import (
+    HermesAgentLastAutopilotDecisionSensor,
+)
 from custom_components.hermes_agent.const import DOMAIN
 from custom_components.hermes_agent.sensor import (
     SENSOR_DESCRIPTIONS,
@@ -49,7 +52,7 @@ async def test_sensor_setup_entry(hass, mock_config_entry):
     await async_setup_entry(hass, mock_config_entry, mock_add)
     assert mock_add.called
     entities = list(mock_add.call_args[0][0])
-    assert len(entities) == len(SENSOR_DESCRIPTIONS) + 1
+    assert len(entities) == len(SENSOR_DESCRIPTIONS) + 2
 
 
 @pytest.mark.asyncio
@@ -151,3 +154,31 @@ async def test_automation_suggestions_sensor(mock_config_entry):
         sugg_sensor.extra_state_attributes["description"] == "Turn off lights when away"
     )
     assert sugg_sensor.extra_state_attributes["entities_processed_count"] == 5
+
+
+@pytest.mark.asyncio
+async def test_last_autopilot_decision_sensor(hass, mock_config_entry):
+    """Test last autopilot decision sensor defaults and decision updates."""
+    mock_coord = MagicMock()
+    mock_coord.data = {}
+
+    sensor = HermesAgentLastAutopilotDecisionSensor(mock_coord, mock_config_entry)
+    sensor.hass = hass
+    assert sensor.native_value == "idle"
+    assert sensor.extra_state_attributes["mode"] == "comfort_autopilot"
+    assert sensor.extra_state_attributes["cooldown_minutes"] == 60
+
+    sensor.record_decision(
+        "executed",
+        domain="lighting",
+        mode="comfort_autopilot",
+        allowed=True,
+        vetoed=False,
+        reason="comfort_autopilot_approved",
+        action_id="act-10",
+        pattern_id="evening_dim",
+    )
+    assert sensor.native_value == "executed"
+    assert sensor.extra_state_attributes["domain"] == "lighting"
+    assert sensor.extra_state_attributes["action_id"] == "act-10"
+    assert sensor.extra_state_attributes["timestamp"] is not None

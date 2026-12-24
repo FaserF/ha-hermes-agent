@@ -259,6 +259,7 @@ mock_submodule("homeassistant.components.binary_sensor")
 mock_submodule("homeassistant.components.button")
 mock_submodule("homeassistant.components.select")
 mock_submodule("homeassistant.components.switch")
+mock_submodule("homeassistant.components.number")
 mock_submodule("homeassistant.components.diagnostics")
 mock_submodule("homeassistant.components.conversation")
 mock_submodule("homeassistant.components.notify")
@@ -303,6 +304,7 @@ ha_const.Platform = types.SimpleNamespace(
     BUTTON="button",
     SELECT="select",
     SWITCH="switch",
+    NUMBER="number",
     NOTIFY="notify",
     CALENDAR="calendar",
 )
@@ -449,6 +451,27 @@ class MockSwitchEntity(MockEntity):
 
 switch_module.SwitchEntity = MockSwitchEntity
 switch_module.SwitchEntityDescription = MockEntityDescription
+
+# Number module
+number_module = sys.modules["homeassistant.components.number"]
+
+
+class MockNumberEntity(MockEntity):
+    _attr_native_value: float | None = None
+
+    @property
+    def native_value(self) -> float | None:
+        return self._attr_native_value
+
+    async def async_set_native_value(self, value: float) -> None:
+        self._attr_native_value = value
+
+
+number_module.NumberEntity = MockNumberEntity
+number_module.NumberEntityDescription = MockEntityDescription
+number_module.NumberMode = types.SimpleNamespace(
+    AUTO="auto", BOX="box", SLIDER="slider"
+)
 
 # Notify module
 notify_module = sys.modules["homeassistant.components.notify"]
@@ -600,6 +623,8 @@ def hass() -> MagicMock:
     """Mock Home Assistant core fixture."""
     mock = MagicMock()
     mock.data = {}
+    mock.bus = MagicMock()
+    mock.bus.async_fire = MagicMock()
     mock.services = MagicMock()
     mock.services.has_service = MagicMock(return_value=False)
     mock.services.async_register = MagicMock()

@@ -13,7 +13,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .client import HermesAgentClient
 from .const import (
+    AUTOPILOT_DOMAINS,
     CONF_AUTONOMOUS_EXECUTION,
+    CONF_AUTOPILOT_DOMAIN_PREFIX,
     CONF_TELEMETRY,
     DATA_CLIENT,
     DATA_COORDINATOR,
@@ -23,6 +25,15 @@ from .const import (
 )
 from .coordinator import HermesAgentDataUpdateCoordinator
 from .helpers import get_device_info
+
+AUTOPILOT_DOMAIN_METADATA: dict[str, tuple[str, str]] = {
+    "lighting": ("Autopilot Lighting", "mdi:lightbulb-auto"),
+    "climate": ("Autopilot Climate", "mdi:thermostat-auto"),
+    "appliances_pv": ("Autopilot Appliances & PV", "mdi:solar-power"),
+    "media_handoff": ("Autopilot Media Handoff", "mdi:cast-connected"),
+    "notifications": ("Autopilot Notifications", "mdi:bell-cog"),
+    "infra_healing": ("Autopilot Infra Healing", "mdi:server-security"),
+}
 
 
 async def async_setup_entry(
@@ -38,6 +49,10 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = [
         HermesAgentAutonomousSwitch(coordinator, entry, client),
         HermesAgentTelemetrySwitch(coordinator, entry, client),
+        *(
+            HermesAgentAutopilotDomainSwitch(coordinator, entry, client, dom)
+            for dom in AUTOPILOT_DOMAINS
+        ),
     ]
 
     known_job_ids: set[str] = set()
@@ -146,6 +161,59 @@ class HermesAgentTelemetrySwitch(
         """Disable telemetry reporting."""
         new_options = dict(self.entry.options)
         new_options[CONF_TELEMETRY] = False
+        self.hass.config_entries.async_update_entry(self.entry, options=new_options)
+        self.async_write_ha_state()
+
+
+class HermesAgentAutopilotDomainSwitch(
+    CoordinatorEntity[HermesAgentDataUpdateCoordinator], SwitchEntity
+):
+    """Switch entity enabling/disabling autopilot control for a domain."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(
+        self,
+        coordinator: HermesAgentDataUpdateCoordinator,
+        entry: ConfigEntry,
+        client: HermesAgentClient,
+        autopilot_domain: str,
+    ) -> None:
+        """Initialize domain autopilot switch."""
+        super().__init__(coordinator)
+        self.entry = entry
+        self.client = client
+        self.autopilot_domain = autopilot_domain
+        self._option_key = f"{CONF_AUTOPILOT_DOMAIN_PREFIX}{autopilot_domain}"
+        label, icon = AUTOPILOT_DOMAIN_METADATA.get(
+            autopilot_domain,
+            (f"Autopilot {autopilot_domain.replace('_', ' ').title()}", "mdi:auto-fix"),
+        )
+        self._attr_translation_key = f"autopilot_{autopilot_domain}"
+        self._attr_name = label
+        self._attr_suggested_object_id = f"hermes_autopilot_{autopilot_domain}"
+        self._attr_icon = icon
+        self._attr_unique_id = f"{entry.entry_id}_autopilot_{autopilot_domain}"
+        sw_version = coordinator.data.get("version") if coordinator.data else None
+        self._attr_device_info = get_device_info(entry, sw_version)
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether autopilot is enabled for this domain."""
+        return bool(self.entry.options.get(self._option_key, True))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable autopilot for this domain."""
+        new_options = dict(self.entry.options)
+        new_options[self._option_key] = True
+        self.hass.config_entries.async_update_entry(self.entry, options=new_options)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Disable autopilot for this domain."""
+        new_options = dict(self.entry.options)
+        new_options[self._option_key] = False
         self.hass.config_entries.async_update_entry(self.entry, options=new_options)
         self.async_write_ha_state()
 

@@ -156,6 +156,9 @@
       },
       "pending_approvals": {
         "name": "Ausstehende Freigaben"
+      },
+      "last_autopilot_decision": {
+        "name": "Letzte Autopilot-Entscheidung"
       }
     },
     "binary_sensor": {
@@ -187,6 +190,9 @@
       },
       "check_health": {
         "name": "Zustand prüfen"
+      },
+      "undo_last_action": {
+        "name": "Letzte Aktion rückgängig"
       }
     },
     "select": {
@@ -195,6 +201,16 @@
       },
       "ai_task_model": {
         "name": "KI-Aufgaben-Modell"
+      },
+      "autopilot_mode": {
+        "name": "Autopilot-Modus",
+        "state": {
+          "off": "Aus",
+          "learn_only": "Nur lernen",
+          "suggest": "Vorschlagen",
+          "comfort_autopilot": "Komfort-Autopilot",
+          "full_autonomous": "Vollautonom"
+        }
       }
     },
     "switch": {
@@ -203,6 +219,29 @@
       },
       "telemetry": {
         "name": "Telemetrie-Erfassung"
+      },
+      "autopilot_lighting": {
+        "name": "Autopilot Beleuchtung"
+      },
+      "autopilot_climate": {
+        "name": "Autopilot Klima"
+      },
+      "autopilot_appliances_pv": {
+        "name": "Autopilot Geräte & PV"
+      },
+      "autopilot_media_handoff": {
+        "name": "Autopilot Medien-Handoff"
+      },
+      "autopilot_notifications": {
+        "name": "Autopilot Benachrichtigungen"
+      },
+      "autopilot_infra_healing": {
+        "name": "Autopilot Infra-Selbstheilung"
+      }
+    },
+    "number": {
+      "manual_override_cooldown": {
+        "name": "Manuelle Sperrzeit"
       }
     },
     "conversation": {
