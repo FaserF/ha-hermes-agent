@@ -217,15 +217,87 @@ class _HermesAgentClientPart1Mixin:
         inline_keyboard: list[Any] | str | None = None,
         disable_notification: bool = False,
         data: dict[str, Any] | None = None,
+        *,
+        topic: str | None = None,
+        tag: str | None = None,
+        replace_tag: bool = True,
+        triage_tier: str | None = None,
+        expandable_details: str | None = None,
+        copy_buttons: list[dict[str, str]] | None = None,
+        checklist: list[dict[str, Any]] | None = None,
+        feedback: bool | None = None,
+        effect: str | None = None,
+        parse_mode: str | None = "HTML",
     ) -> dict[str, Any]:
-        """Send notification through Hermes Agent to Telegram."""
+        """Send Bot API 9.x notification through Hermes Agent to Telegram."""
         url = f"{self._root_url}/api/ha/notify"
         headers = self._get_headers()
+        merged_data: dict[str, Any] = dict(data) if data else {}
+
+        eff_topic = topic if topic is not None else merged_data.get("topic")
+        eff_tag = tag if tag is not None else merged_data.get("tag")
+        eff_replace_tag = bool(
+            merged_data.get("replace_tag", replace_tag)
+            if replace_tag is True and "replace_tag" in merged_data
+            else replace_tag
+        )
+        eff_tier = (
+            triage_tier
+            or merged_data.get("triage_tier")
+            or merged_data.get("priority")
+            or "normal"
+        )
+        eff_expandable = (
+            expandable_details
+            if expandable_details is not None
+            else merged_data.get("expandable_details")
+        )
+        eff_copy_buttons = (
+            copy_buttons
+            if copy_buttons is not None
+            else merged_data.get("copy_buttons")
+        )
+        eff_checklist = (
+            checklist if checklist is not None else merged_data.get("checklist")
+        )
+        eff_feedback = (
+            feedback if feedback is not None else merged_data.get("feedback")
+        )
+        if eff_feedback is None and eff_tier == "normal":
+            eff_feedback = True
+        eff_effect = effect if effect is not None else merged_data.get("effect")
+        eff_parse_mode = (
+            parse_mode
+            if parse_mode is not None
+            else merged_data.get("parse_mode", "HTML")
+        )
+
+        merged_data["triage_tier"] = str(eff_tier)
+        if eff_topic:
+            merged_data["topic"] = str(eff_topic)
+        if eff_tag:
+            merged_data["tag"] = str(eff_tag)
+            merged_data["replace_tag"] = eff_replace_tag
+        if eff_expandable:
+            merged_data["expandable_details"] = str(eff_expandable)
+        if eff_copy_buttons is not None:
+            merged_data["copy_buttons"] = eff_copy_buttons
+        if eff_checklist is not None:
+            merged_data["checklist"] = eff_checklist
+        if eff_feedback is not None:
+            merged_data["feedback"] = bool(eff_feedback)
+        if eff_effect:
+            merged_data["effect"] = str(eff_effect)
+        if eff_parse_mode:
+            merged_data["parse_mode"] = str(eff_parse_mode)
+
         payload: dict[str, Any] = {
             "message": message,
             "title": title or "",
             "enrich": bool(enrich),
             "disable_notification": bool(disable_notification),
+            "triage_tier": str(eff_tier),
+            "data": merged_data,
         }
         if thread_id:
             payload["thread_id"] = str(thread_id)
@@ -233,8 +305,23 @@ class _HermesAgentClientPart1Mixin:
             payload["chat_id"] = str(chat_id)
         if inline_keyboard is not None:
             payload["inline_keyboard"] = inline_keyboard
-        if data:
-            payload["data"] = data
+        if eff_topic:
+            payload["topic"] = str(eff_topic)
+        if eff_tag:
+            payload["tag"] = str(eff_tag)
+            payload["replace_tag"] = eff_replace_tag
+        if eff_expandable:
+            payload["expandable_details"] = str(eff_expandable)
+        if eff_copy_buttons is not None:
+            payload["copy_buttons"] = eff_copy_buttons
+        if eff_checklist is not None:
+            payload["checklist"] = eff_checklist
+        if eff_feedback is not None:
+            payload["feedback"] = bool(eff_feedback)
+        if eff_effect:
+            payload["effect"] = str(eff_effect)
+        if eff_parse_mode:
+            payload["parse_mode"] = str(eff_parse_mode)
 
         primary_error: Exception | None = None
         try:
@@ -258,7 +345,9 @@ class _HermesAgentClientPart1Mixin:
             primary_error = err
             LOGGER.warning("Primary /api/ha/notify failed (%s)", err)
 
-        raise primary_error
+        if primary_error is not None:
+            raise primary_error
+        raise CannotConnect("Failed to send notification via /api/ha/notify")
 
     async def async_create_job(
         self,

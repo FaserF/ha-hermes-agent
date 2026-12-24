@@ -5,9 +5,10 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.hermes_agent.client import CannotConnect
+from custom_components.hermes_agent.client import CannotConnect, HermesAgentError
 from custom_components.hermes_agent.coordinator import (
     HermesAgentDataUpdateCoordinator,
+    UpdateFailedUnreachable,
 )
 
 
@@ -67,9 +68,20 @@ async def test_coordinator_update_success(hass):
 
 @pytest.mark.asyncio
 async def test_coordinator_update_failure(hass):
-    """Test coordinator update raises UpdateFailed on connection failure."""
+    """Test coordinator raises UpdateFailedUnreachable on CannotConnect."""
     client = MagicMock()
     client.async_check_health = AsyncMock(side_effect=CannotConnect("Server down"))
+
+    coord = HermesAgentDataUpdateCoordinator(hass, client)
+    with pytest.raises(UpdateFailedUnreachable):
+        await coord._async_update_data()
+
+
+@pytest.mark.asyncio
+async def test_coordinator_update_api_error(hass):
+    """Test coordinator raises UpdateFailed on non-connectivity HermesAgentError."""
+    client = MagicMock()
+    client.async_check_health = AsyncMock(side_effect=HermesAgentError("Bad payload"))
 
     coord = HermesAgentDataUpdateCoordinator(hass, client)
     with pytest.raises(UpdateFailed):

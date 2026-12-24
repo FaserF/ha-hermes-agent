@@ -138,6 +138,23 @@ DEFAULT_SYS1_PROMPT: Final = (
     "If the user asks a general question or needs Hermes Agent reasoning, select 'CHAT'."
 )
 
+# Canonical Bot API 9.x notification topics (slugs only; numeric IDs live on the gateway)
+CANONICAL_TOPICS: Final[tuple[str, ...]] = (
+    "infra",
+    "code",
+    "smarthome",
+    "comms",
+    "qa",
+    "finance",
+    "devices",
+    "commute",
+    "janitor",
+    "assistant",
+)
+TRIAGE_TIERS: Final[tuple[str, ...]] = ("urgent", "normal", "digest")
+DEFAULT_TRIAGE_TIER: Final = "normal"
+DEFAULT_PARSE_MODE: Final = "HTML"
+
 # Attributes
 ATTR_LATENCY_MS: Final = "latency_ms"
 ATTR_ACTIVE_MODELS: Final = "active_models"

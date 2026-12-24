@@ -7,6 +7,13 @@ import logging
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 
+from .const import (
+    CANONICAL_TOPICS,
+    DEFAULT_PARSE_MODE,
+    DEFAULT_TRIAGE_TIER,
+    TRIAGE_TIERS,
+)
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -16,6 +23,16 @@ NOTIFY_SCHEMA = vol.Schema(
         vol.Optional("title"): cv.string,
         vol.Optional("thread_id"): cv.string,
         vol.Optional("chat_id"): cv.string,
+        vol.Optional("topic"): vol.In(CANONICAL_TOPICS),
+        vol.Optional("tag"): cv.string,
+        vol.Optional("replace_tag", default=True): cv.boolean,
+        vol.Optional("triage_tier", default=DEFAULT_TRIAGE_TIER): vol.In(TRIAGE_TIERS),
+        vol.Optional("expandable_details"): cv.string,
+        vol.Optional("copy_buttons"): list,
+        vol.Optional("checklist"): list,
+        vol.Optional("feedback"): cv.boolean,
+        vol.Optional("effect"): cv.string,
+        vol.Optional("parse_mode", default=DEFAULT_PARSE_MODE): cv.string,
         vol.Optional("enrich", default=True): cv.boolean,
         vol.Optional("inline_keyboard"): vol.Any(list, cv.string),
         vol.Optional("disable_notification", default=False): cv.boolean,

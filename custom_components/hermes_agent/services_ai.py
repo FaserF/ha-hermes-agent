@@ -313,7 +313,7 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
             ) from err
 
     async def _handle_notify(call: ServiceCall) -> ServiceResponse:
-        """Send enriched notification to Telegram via Hermes Agent."""
+        """Send enriched Bot API 9.x notification to Telegram via Hermes Agent."""
         client, _, _, _ = _get_entry_context(hass)
         message = call.data["message"]
         title = call.data.get("title")
@@ -322,7 +322,16 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
         enrich = call.data.get("enrich", True)
         inline_keyboard = call.data.get("inline_keyboard")
         disable_notification = call.data.get("disable_notification", False)
-        data = call.data.get("data")
+        extra_data = dict(call.data.get("data") or {})
+        triage_tier = (
+            call.data.get("triage_tier")
+            or extra_data.get("triage_tier")
+            or extra_data.get("priority")
+            or "normal"
+        )
+        feedback = call.data.get("feedback", extra_data.get("feedback"))
+        if feedback is None and triage_tier == "normal":
+            feedback = True
 
         try:
             return await client.async_send_notification(
@@ -333,7 +342,23 @@ def build_ai_handlers(hass: HomeAssistant, _get_entry_context: Any) -> dict[str,
                 enrich=enrich,
                 inline_keyboard=inline_keyboard,
                 disable_notification=disable_notification,
-                data=data,
+                data=extra_data or None,
+                topic=call.data.get("topic") or extra_data.get("topic"),
+                tag=call.data.get("tag") or extra_data.get("tag"),
+                replace_tag=bool(
+                    call.data.get("replace_tag", extra_data.get("replace_tag", True))
+                ),
+                triage_tier=str(triage_tier),
+                expandable_details=call.data.get("expandable_details")
+                or extra_data.get("expandable_details"),
+                copy_buttons=call.data.get("copy_buttons")
+                or extra_data.get("copy_buttons"),
+                checklist=call.data.get("checklist") or extra_data.get("checklist"),
+                feedback=bool(feedback) if feedback is not None else None,
+                effect=call.data.get("effect") or extra_data.get("effect"),
+                parse_mode=call.data.get(
+                    "parse_mode", extra_data.get("parse_mode", "HTML")
+                ),
             )
         except Exception as err:
             _LOGGER.error(

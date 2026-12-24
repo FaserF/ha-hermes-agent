@@ -1,50 +1,24 @@
 notify:
-  description: Send an AI-enriched or direct notification to User via Hermes Telegram Bot.
+  description: Send a Bot API 9.x notification to Telegram via Hermes Agent.
   fields:
-    message:
-      description: The notification message body.
-      example: "Task complete!"
-      required: true
-      selector:
-        text:
-          multiline: true
-    title:
-      description: Optional title for the notification.
-      example: "Appliance"
-      required: false
-      selector:
-        text: {}
-    thread_id:
-      description: Target Telegram topic ID (default 1001 for General).
-      example: "1001"
-      required: false
-      selector:
-        text: {}
-    chat_id:
-      description: Target Telegram chat ID (defaults to User).
-      example: "123456789"
-      required: false
-      selector:
-        text: {}
-    enrich:
-      description: Whether Hermes should beautify and enrich the message via AI before sending.
-      default: true
-      required: false
-      selector:
-        boolean: {}
-    inline_keyboard:
-      description: Optional inline keyboard buttons or action callbacks.
-      example: ["Ja:/foodyes, Nein:/foodno"]
-      required: false
-    disable_notification:
-      description: Send silently without alert sound.
-      default: false
-      required: false
-      selector:
-        boolean: {}
-    data:
-      description: Extended metadata or platform data.
-      required: false
+    message: { description: "Notification body (HTML supported).", example: "Task complete!", required: true, selector: { text: { multiline: true } } }
+    title: { description: "Optional title.", example: "Appliance", required: false, selector: { text: {} } }
+    topic: { description: "Canonical topic slug (mapped to thread ID on gateway).", default: smarthome, required: false, selector: { select: { options: [infra, code, smarthome, comms, qa, finance, devices, commute, janitor, assistant] } } }
+    thread_id: { description: "Explicit target Telegram topic ID override.", example: "1001", required: false, selector: { text: {} } }
+    chat_id: { description: "Target Telegram chat ID or alias.", example: "123456789", required: false, selector: { text: {} } }
+    tag: { description: "Deterministic tag for in-place editMessageText coalescing.", example: "ci:owner/repo", required: false, selector: { text: {} } }
+    replace_tag: { description: "Replace existing message with matching tag.", default: true, required: false, selector: { boolean: {} } }
+    triage_tier: { description: "Notification priority tier.", default: normal, required: false, selector: { select: { options: [urgent, normal, digest] } } }
+    expandable_details: { description: "Optional collapsible blockquote details.", required: false, selector: { text: { multiline: true } } }
+    copy_buttons: { description: "Optional Bot API 9.x copy buttons [{label, copy_text}].", required: false, selector: { object: {} } }
+    checklist: { description: "Optional checklist items [{text, checked}].", required: false, selector: { object: {} } }
+    feedback: { description: "Attach 1-tap feedback row (default true for normal tier).", required: false, selector: { boolean: {} } }
+    effect: { description: "Optional Telegram message effect key.", required: false, selector: { text: {} } }
+    parse_mode: { description: "Telegram parse mode (HTML default).", default: HTML, required: false, selector: { text: {} } }
+    enrich: { description: "AI-enrich message before sending.", default: true, required: false, selector: { boolean: {} } }
+    inline_keyboard: { description: "Optional inline keyboard buttons or callbacks.", required: false }
+    disable_notification: { description: "Send silently without sound.", default: false, required: false, selector: { boolean: {} } }
+    data: { description: "Extended metadata or platform data.", required: false }
 
 execute_ai_task:
   description: Execute an autonomous reasoning or generative AI task via Hermes Agent.

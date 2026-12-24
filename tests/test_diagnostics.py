@@ -6,8 +6,17 @@ import pytest
 
 from custom_components.hermes_agent.const import DOMAIN
 from custom_components.hermes_agent.diagnostics import (
+    ISSUE_KEYS_TO_REDACT,
+    TO_REDACT,
     async_get_config_entry_diagnostics,
 )
+
+
+def test_diagnostics_issue_keys_to_redact():
+    """Verify HA 2026.12+ ISSUE_KEYS_TO_REDACT covers sensitive keys."""
+    for key in ("host", "ip", "mac", "token", "api_key", "password", "secret", "email"):
+        assert key in ISSUE_KEYS_TO_REDACT
+        assert key in TO_REDACT
 
 
 @pytest.mark.asyncio

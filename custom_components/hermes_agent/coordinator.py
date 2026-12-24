@@ -11,6 +11,20 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
+try:
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable as _ImportedUpdateFailedUnreachable,
+    )
+
+    UpdateFailedUnreachable = (
+        _ImportedUpdateFailedUnreachable
+        if isinstance(_ImportedUpdateFailedUnreachable, type)
+        and issubclass(_ImportedUpdateFailedUnreachable, BaseException)
+        else UpdateFailed
+    )
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[assignment,misc]
+
 from .client import CannotConnect, HermesAgentClient, HermesAgentError, InvalidAuth
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, LOGGER
 from .helpers import get_integration_version
@@ -160,7 +174,11 @@ class HermesAgentDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "capabilities": capabilities,
                 "model_options": model_options,
             }
-        except (CannotConnect, InvalidAuth, HermesAgentError) as err:
+        except CannotConnect as err:
+            raise UpdateFailedUnreachable(
+                f"Cannot reach Hermes Agent: {err}"
+            ) from err
+        except (InvalidAuth, HermesAgentError) as err:
             raise UpdateFailed(f"Error communicating with Hermes Agent: {err}") from err
         except Exception as err:
             raise UpdateFailed(

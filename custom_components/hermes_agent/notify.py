@@ -15,7 +15,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .client import HermesAgentClient
-from .const import DATA_CLIENT, DATA_COORDINATOR, DOMAIN
+from .const import (
+    DATA_CLIENT,
+    DATA_COORDINATOR,
+    DEFAULT_PARSE_MODE,
+    DEFAULT_TRIAGE_TIER,
+    DOMAIN,
+)
 from .coordinator import HermesAgentDataUpdateCoordinator
 from .helpers import get_device_info
 
@@ -38,7 +44,7 @@ async def async_setup_entry(
 class HermesAgentNotifyEntity(
     CoordinatorEntity[HermesAgentDataUpdateCoordinator], NotifyEntity
 ):
-    """Hermes Agent Notify Entity."""
+    """Hermes Agent Notify Entity with Bot API 9.x attribute support."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "hermes_agent"
@@ -64,13 +70,32 @@ class HermesAgentNotifyEntity(
         title: str | None = None,
         **kwargs: Any,
     ) -> None:
-        """Send message via Hermes Agent to Telegram."""
-        data = kwargs.get("data") or {}
+        """Send Bot API 9.x notification via Hermes Agent to Telegram."""
+        data = dict(kwargs.get("data") or {})
         thread_id = data.get("thread_id") or kwargs.get("target")
         chat_id = data.get("chat_id")
         enrich = data.get("enrich", True)
         inline_keyboard = data.get("inline_keyboard")
         disable_notification = data.get("disable_notification", False)
+        topic = data.get("topic") or kwargs.get("topic")
+        tag = data.get("tag") or kwargs.get("tag")
+        replace_tag = bool(data.get("replace_tag", kwargs.get("replace_tag", True)))
+        triage_tier = (
+            data.get("triage_tier")
+            or data.get("priority")
+            or kwargs.get("triage_tier")
+            or DEFAULT_TRIAGE_TIER
+        )
+        expandable_details = data.get("expandable_details") or kwargs.get(
+            "expandable_details"
+        )
+        copy_buttons = data.get("copy_buttons") or kwargs.get("copy_buttons")
+        checklist = data.get("checklist") or kwargs.get("checklist")
+        feedback = data.get("feedback", kwargs.get("feedback"))
+        if feedback is None and triage_tier == "normal":
+            feedback = True
+        effect = data.get("effect") or kwargs.get("effect")
+        parse_mode = data.get("parse_mode", kwargs.get("parse_mode", DEFAULT_PARSE_MODE))
 
         try:
             await self._client.async_send_notification(
@@ -82,6 +107,18 @@ class HermesAgentNotifyEntity(
                 inline_keyboard=inline_keyboard,
                 disable_notification=bool(disable_notification),
                 data=data,
+                topic=str(topic) if topic else None,
+                tag=str(tag) if tag else None,
+                replace_tag=replace_tag,
+                triage_tier=str(triage_tier),
+                expandable_details=str(expandable_details)
+                if expandable_details is not None
+                else None,
+                copy_buttons=copy_buttons,
+                checklist=checklist,
+                feedback=bool(feedback) if feedback is not None else None,
+                effect=str(effect) if effect else None,
+                parse_mode=str(parse_mode) if parse_mode else None,
             )
         except Exception as err:
             _LOGGER.error("Failed to send notification via Hermes Agent: %s", err)
