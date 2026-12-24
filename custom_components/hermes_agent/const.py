@@ -71,6 +71,7 @@ PLATFORMS: Final[list[Platform | str]] = [
     Platform.BUTTON,
     Platform.SELECT,
     Platform.SWITCH,
+    Platform.NUMBER,
     Platform.CALENDAR,
     Platform.UPDATE,
     PLATFORM_AI_TASK,
@@ -102,6 +103,32 @@ SERVICE_DELETE_JOB: Final = "delete_job"
 SERVICE_LIST_JOBS: Final = "list_jobs"
 
 DATA_SUGGESTIONS_SENSOR: Final = "suggestions_sensor"
+DATA_AUTOPILOT_SENSOR: Final = "autopilot_decision_sensor"
+DATA_LAST_AUTOPILOT_ACTION: Final = "last_autopilot_action"
+EVENT_AUTOPILOT_UNDO: Final = "hermes_agent_autopilot_undo"
+
+# Autopilot options & defaults
+AUTOPILOT_MODES: Final[tuple[str, ...]] = (
+    "off",
+    "learn_only",
+    "suggest",
+    "comfort_autopilot",
+    "full_autonomous",
+)
+CONF_AUTOPILOT_MODE: Final = "autopilot_mode"
+DEFAULT_AUTOPILOT_MODE: Final = "comfort_autopilot"
+
+AUTOPILOT_DOMAINS: Final[tuple[str, ...]] = (
+    "lighting",
+    "climate",
+    "appliances_pv",
+    "media_handoff",
+    "notifications",
+    "infra_healing",
+)
+CONF_AUTOPILOT_DOMAIN_PREFIX: Final = "autopilot_domain_"
+CONF_MANUAL_OVERRIDE_COOLDOWN: Final = "manual_override_cooldown"
+DEFAULT_MANUAL_OVERRIDE_COOLDOWN: Final = 60
 
 # Max tool calling iterations in conversation agent
 MAX_TOOL_ITERATIONS: Final = 10

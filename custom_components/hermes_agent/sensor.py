@@ -18,7 +18,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DATA_COORDINATOR, DATA_SUGGESTIONS_SENSOR, DOMAIN
+from .autopilot import HermesAgentLastAutopilotDecisionSensor
+from .const import (
+    DATA_AUTOPILOT_SENSOR,
+    DATA_COORDINATOR,
+    DATA_SUGGESTIONS_SENSOR,
+    DOMAIN,
+)
 from .coordinator import HermesAgentDataUpdateCoordinator
 from .helpers import get_device_info
 
@@ -338,6 +344,10 @@ async def async_setup_entry(
     sugg_sensor = HermesAgentAutomationSuggestionsSensor(coordinator, entry)
     entities.append(sugg_sensor)
     data[DATA_SUGGESTIONS_SENSOR] = sugg_sensor
+
+    autopilot_sensor = HermesAgentLastAutopilotDecisionSensor(coordinator, entry)
+    entities.append(autopilot_sensor)
+    data[DATA_AUTOPILOT_SENSOR] = autopilot_sensor
 
     async_add_entities(entities)
 

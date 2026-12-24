@@ -5,12 +5,15 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.hermes_agent.const import (
+    AUTOPILOT_DOMAINS,
     CONF_AUTONOMOUS_EXECUTION,
+    CONF_AUTOPILOT_DOMAIN_PREFIX,
     CONF_TELEMETRY,
     DOMAIN,
 )
 from custom_components.hermes_agent.switch import (
     HermesAgentAutonomousSwitch,
+    HermesAgentAutopilotDomainSwitch,
     HermesAgentTelemetrySwitch,
     async_setup_entry,
 )
@@ -33,7 +36,7 @@ async def test_switch_setup_entry(hass, mock_config_entry):
     await async_setup_entry(hass, mock_config_entry, mock_add)
     assert mock_add.called
     entities = mock_add.call_args[0][0]
-    assert len(entities) == 2
+    assert len(entities) == 8
 
 
 @pytest.mark.asyncio
@@ -110,3 +113,33 @@ async def test_job_switch(hass, mock_config_entry):
 
     await job_switch.async_turn_on()
     mock_client.async_resume_job.assert_called_once_with("job_sync_1")
+
+
+@pytest.mark.asyncio
+async def test_autopilot_domain_switches(hass, mock_config_entry):
+    """Test all 6 autopilot domain switches."""
+    assert AUTOPILOT_DOMAINS == (
+        "lighting",
+        "climate",
+        "appliances_pv",
+        "media_handoff",
+        "notifications",
+        "infra_healing",
+    )
+    mock_coord = MagicMock()
+    mock_client = MagicMock()
+
+    for dom in AUTOPILOT_DOMAINS:
+        sw = HermesAgentAutopilotDomainSwitch(
+            mock_coord, mock_config_entry, mock_client, dom
+        )
+        sw.hass = hass
+        assert sw.is_on is True
+        await sw.async_turn_off()
+        assert (
+            mock_config_entry.options[f"{CONF_AUTOPILOT_DOMAIN_PREFIX}{dom}"] is False
+        )
+        assert sw.is_on is False
+        await sw.async_turn_on()
+        assert mock_config_entry.options[f"{CONF_AUTOPILOT_DOMAIN_PREFIX}{dom}"] is True
+        assert sw.is_on is True

@@ -156,6 +156,9 @@
       },
       "pending_approvals": {
         "name": "Pending Approvals"
+      },
+      "last_autopilot_decision": {
+        "name": "Last Autopilot Decision"
       }
     },
     "binary_sensor": {
@@ -187,6 +190,9 @@
       },
       "check_health": {
         "name": "Check Health"
+      },
+      "undo_last_action": {
+        "name": "Undo Last Action"
       }
     },
     "select": {
@@ -195,6 +201,16 @@
       },
       "ai_task_model": {
         "name": "AI Task Model"
+      },
+      "autopilot_mode": {
+        "name": "Autopilot Mode",
+        "state": {
+          "off": "Off",
+          "learn_only": "Learn Only",
+          "suggest": "Suggest",
+          "comfort_autopilot": "Comfort Autopilot",
+          "full_autonomous": "Full Autonomous"
+        }
       }
     },
     "switch": {
@@ -203,6 +219,29 @@
       },
       "telemetry": {
         "name": "Telemetry Reporting"
+      },
+      "autopilot_lighting": {
+        "name": "Autopilot Lighting"
+      },
+      "autopilot_climate": {
+        "name": "Autopilot Climate"
+      },
+      "autopilot_appliances_pv": {
+        "name": "Autopilot Appliances & PV"
+      },
+      "autopilot_media_handoff": {
+        "name": "Autopilot Media Handoff"
+      },
+      "autopilot_notifications": {
+        "name": "Autopilot Notifications"
+      },
+      "autopilot_infra_healing": {
+        "name": "Autopilot Infra Healing"
+      }
+    },
+    "number": {
+      "manual_override_cooldown": {
+        "name": "Manual Override Cooldown"
       }
     },
     "conversation": {

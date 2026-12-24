@@ -14,6 +14,7 @@ from custom_components.hermes_agent.const import (
 )
 from custom_components.hermes_agent.notify import (
     HermesAgentNotifyEntity,
+    async_delegate_notification,
     async_setup_entry,
 )
 from custom_components.hermes_agent.service_schemas import NOTIFY_SCHEMA
@@ -157,3 +158,50 @@ async def test_client_send_notification_bot_api_9_payload():
     assert sent_json["data"]["copy_buttons"][0]["copy_text"] == "deadbeef"
     assert sent_json["data"]["checklist"][0]["checked"] is True
     assert sent_json["data"]["effect"] == "fire"
+
+
+@pytest.mark.asyncio
+async def test_notify_delegates_to_aegisbot_smart_notify(hass, mock_config_entry):
+    """Verify outbound notifications delegate to aegisbot.smart_notify when registered."""
+    mock_coordinator = MagicMock()
+    mock_client = MagicMock()
+    mock_client.async_send_notification = AsyncMock()
+
+    hass.services.has_service = MagicMock(
+        side_effect=lambda domain, svc: (domain, svc) == ("aegisbot", "smart_notify")
+    )
+    hass.services.async_call = AsyncMock(return_value={"ok": True, "message_id": 77})
+
+    entity = HermesAgentNotifyEntity(mock_coordinator, mock_client, mock_config_entry)
+    entity.hass = hass
+
+    await entity.async_send_message(
+        "<b>Door open</b>",
+        title="Security",
+        data={
+            "topic": "smarthome",
+            "tag": "door:front",
+            "triage_tier": "urgent",
+            "effect": "fire",
+        },
+    )
+    hass.services.async_call.assert_awaited_once()
+    svc_domain, svc_name, payload = hass.services.async_call.call_args.args
+    assert (svc_domain, svc_name) == ("aegisbot", "smart_notify")
+    assert payload["topic"] == "smarthome"
+    assert payload["tag"] == "door:front"
+    assert payload["triage_tier"] == "urgent"
+    assert payload["effect"] == "fire"
+    mock_client.async_send_notification.assert_not_called()
+
+    # Direct helper delegation also returns AegisBot response
+    res = await async_delegate_notification(
+        hass,
+        mock_client,
+        message="Direct notify",
+        topic="infra",
+        triage_tier="normal",
+    )
+    assert res["delegated_to"] == "aegisbot.smart_notify"
+    assert res["message_id"] == 77
+    mock_client.async_send_notification.assert_not_called()

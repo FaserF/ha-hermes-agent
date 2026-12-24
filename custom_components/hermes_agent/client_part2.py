@@ -410,3 +410,31 @@ class _HermesAgentClientPart2Mixin:
             raise CannotConnect(f"Timeout starting run at {url}") from err
         except aiohttp.ClientError as err:
             raise CannotConnect(f"ClientError starting run at {url}: {err}") from err
+
+    async def async_undo_autopilot_action(
+        self, action_id: str | None = None
+    ) -> dict[str, Any]:
+        """Request undo of the last (or specified) autopilot action on the gateway."""
+        url = f"{self._root_url}/api/autopilot/undo"
+        headers = self._get_headers()
+        payload = {"action_id": action_id} if action_id else {}
+
+        try:
+            async with asyncio.timeout(self._timeout):
+                async with self._session.post(
+                    url, headers=headers, json=payload
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Invalid authentication token")
+                    if resp.status not in (200, 201, 202):
+                        text = await resp.text()
+                        raise HermesAgentError(
+                            f"HTTP {resp.status} undoing autopilot action: {text}"
+                        )
+                    return await resp.json()
+        except TimeoutError as err:
+            raise CannotConnect(f"Timeout undoing autopilot action at {url}") from err
+        except aiohttp.ClientError as err:
+            raise CannotConnect(
+                f"ClientError undoing autopilot action at {url}: {err}"
+            ) from err

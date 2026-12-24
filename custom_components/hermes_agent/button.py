@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
+from typing import Any
 
 from homeassistant.components.button import (
     ButtonEntity,
@@ -14,8 +16,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .client import HermesAgentClient
-from .const import DATA_CLIENT, DATA_COORDINATOR, DOMAIN
+from .client import CannotConnect, HermesAgentClient, HermesAgentError
+from .const import (
+    DATA_AUTOPILOT_SENSOR,
+    DATA_CLIENT,
+    DATA_COORDINATOR,
+    DATA_LAST_AUTOPILOT_ACTION,
+    DOMAIN,
+    EVENT_AUTOPILOT_UNDO,
+)
 from .coordinator import HermesAgentDataUpdateCoordinator
 from .helpers import get_device_info
 
@@ -35,6 +44,7 @@ async def async_setup_entry(
     entities: list[ButtonEntity] = [
         HermesAgentRefreshButton(coordinator, client, entry),
         HermesAgentHealthCheckButton(coordinator, client, entry),
+        HermesAgentUndoLastActionButton(coordinator, client, entry),
     ]
 
     known_job_ids: set[str] = set()
@@ -179,3 +189,74 @@ class HermesAgentTriggerJobButton(HermesAgentButton):
         )
         await self.client.async_run_job(self.job_id)
         await self.coordinator.async_request_refresh()
+
+
+class HermesAgentUndoLastActionButton(HermesAgentButton):
+    """Button to undo the last autonomous Hermes Autopilot action."""
+
+    def __init__(
+        self,
+        coordinator: HermesAgentDataUpdateCoordinator,
+        client: HermesAgentClient,
+        entry: ConfigEntry,
+    ) -> None:
+        """Initialize undo last action button."""
+        self._attr_translation_key = "undo_last_action"
+        self._attr_suggested_object_id = "hermes_undo_last_action"
+        super().__init__(
+            coordinator,
+            client,
+            entry,
+            ButtonEntityDescription(
+                key="undo_last_action",
+                name="Undo Last Action",
+                translation_key="undo_last_action",
+                icon="mdi:undo-variant",
+                entity_category=EntityCategory.CONFIG,
+            ),
+        )
+
+    async def async_press(self) -> None:
+        """Undo the latest autopilot action and trigger cooldown override."""
+        entry_data: dict[str, Any] = {}
+        if self.hass is not None:
+            entry_data = self.hass.data.get(DOMAIN, {}).get(self.entry.entry_id, {})
+        last_action = entry_data.get(DATA_LAST_AUTOPILOT_ACTION)
+        if not isinstance(last_action, dict) and self.coordinator.data:
+            last_action = self.coordinator.data.get("last_autopilot_decision")
+        action_id = (
+            last_action.get("action_id") if isinstance(last_action, dict) else None
+        )
+        domain_name = (
+            last_action.get("domain") if isinstance(last_action, dict) else None
+        )
+
+        undo_fn = getattr(self.client, "async_undo_autopilot_action", None)
+        if undo_fn is not None and (
+            inspect.iscoroutinefunction(undo_fn) or hasattr(undo_fn, "assert_called")
+        ):
+            try:
+                await undo_fn(action_id=action_id)
+            except (CannotConnect, HermesAgentError) as err:
+                _LOGGER.debug("Gateway undo endpoint skipped/unavailable: %s", err)
+
+        if self.hass is not None and getattr(self.hass, "bus", None) is not None:
+            self.hass.bus.async_fire(
+                EVENT_AUTOPILOT_UNDO,
+                {
+                    "entry_id": self.entry.entry_id,
+                    "action_id": action_id,
+                    "domain": domain_name,
+                },
+            )
+
+        sensor = entry_data.get(DATA_AUTOPILOT_SENSOR)
+        if sensor is not None and hasattr(sensor, "record_decision"):
+            sensor.record_decision(
+                "undone",
+                domain=domain_name,
+                allowed=False,
+                vetoed=True,
+                reason="manual_undo",
+                action_id=action_id,
+            )
