@@ -50,6 +50,13 @@ from .const import (
     DEFAULT_SYS1_TIMEOUT,
     LOGGER,
 )
+from .omniroute_spec_helpers import (
+    TTLLRUCache,
+    strip_think_tags,
+)
+
+strip_thinking = strip_think_tags
+_SYS1_TRIAGE_CACHE = TTLLRUCache(max_entries=128, default_ttl_seconds=60.0)
 
 VALID_DOMAINS: frozenset[str] = frozenset(
     {
@@ -106,11 +113,6 @@ def normalize_text(text: str) -> str:
         .replace("\u201d", '"')
         .strip()
     )
-
-
-def strip_thinking(text: str) -> str:
-    """Remove <think>...</think> reasoning blocks."""
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
 
 def resolve_context(hass: HomeAssistant, device_id: str | None) -> tuple[str, str]:
@@ -313,6 +315,14 @@ async def _call_sys1_openai(
     timeout_s: float,
 ) -> str:
     """Call OpenAI-compatible System 1 router (e.g., OmniRoute auto/system1-router)."""
+    cache_key = ""
+    if temperature == 0.0:
+        cache_key = json.dumps(
+            [api_url, model, sys_prompt, user_text, choices], ensure_ascii=False
+        )
+        cached = _SYS1_TRIAGE_CACHE.get(cache_key)
+        if isinstance(cached, str) and cached:
+            return cached
     session = async_get_clientsession(hass)
     url = f"{api_url.rstrip('/')}/chat/completions"
     headers = {"Content-Type": "application/json"}
@@ -345,13 +355,18 @@ async def _call_sys1_openai(
             ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
         )
     ).strip()
+    decision = "CHAT"
     if raw in choices:
-        return raw
-    raw_lower = raw.lower()
-    for c in choices:
-        if c.lower() == raw_lower or c.lower() in raw_lower:
-            return c
-    return "CHAT"
+        decision = raw
+    else:
+        raw_lower = raw.lower()
+        for c in choices:
+            if c.lower() == raw_lower or c.lower() in raw_lower:
+                decision = c
+                break
+    if cache_key:
+        _SYS1_TRIAGE_CACHE.set(cache_key, decision)
+    return decision
 
 
 async def async_try_system1_preroute(

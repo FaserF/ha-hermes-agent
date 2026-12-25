@@ -11,6 +11,11 @@ import aiohttp
 
 from .client import CannotConnect, HermesAgentError, InvalidAuth, ModelNotFoundError
 from .const import DEFAULT_CHAT_MODEL, LOGGER
+from .omniroute_spec_helpers import (
+    DEFAULT_MAX_RETRIES_PER_MODEL,
+    RETRY_STATUS_CODES,
+    compute_backoff_seconds,
+)
 
 
 class _HermesAgentClientPart2Mixin:
@@ -141,33 +146,62 @@ class _HermesAgentClientPart2Mixin:
         if tool_choice:
             payload["tool_choice"] = tool_choice
 
-        try:
-            async with asyncio.timeout(self._timeout):
-                async with self._session.post(
-                    url, headers=headers, json=payload
-                ) as resp:
-                    if resp.status == 401:
-                        raise InvalidAuth(
-                            "Invalid authentication token for chat completion"
-                        )
-                    if resp.status == 404:
-                        raise ModelNotFoundError(
-                            f"Model '{model}' not found in Hermes Agent"
-                        )
-                    if resp.status != 200:
-                        err_text = await resp.text()
-                        raise HermesAgentError(
-                            f"HTTP {resp.status} in chat completion: {err_text}"
-                        )
-                    return await resp.json()
-        except TimeoutError as err:
-            raise CannotConnect(
-                f"Timeout waiting for Hermes Agent completion at {url}"
-            ) from err
-        except aiohttp.ClientError as err:
-            raise CannotConnect(
-                f"ClientError during chat completion at {url}: {err}"
-            ) from err
+        for attempt in range(DEFAULT_MAX_RETRIES_PER_MODEL + 1):
+            try:
+                async with asyncio.timeout(self._timeout):
+                    async with self._session.post(
+                        url, headers=headers, json=payload
+                    ) as resp:
+                        if resp.status == 401:
+                            raise InvalidAuth(
+                                "Invalid authentication token for chat completion"
+                            )
+                        if resp.status == 404:
+                            raise ModelNotFoundError(
+                                f"Model '{model}' not found in Hermes Agent"
+                            )
+                        if (
+                            resp.status in RETRY_STATUS_CODES
+                            and attempt < DEFAULT_MAX_RETRIES_PER_MODEL
+                        ):
+                            resp_headers = getattr(resp, "headers", None)
+                            retry_after = (
+                                resp_headers.get("Retry-After")
+                                if resp_headers is not None
+                                and hasattr(resp_headers, "get")
+                                else None
+                            )
+                            delay = compute_backoff_seconds(
+                                attempt, retry_after_header=retry_after
+                            )
+                            LOGGER.debug(
+                                "Retrying Hermes chat completion after HTTP %s in %.2fs",
+                                resp.status,
+                                delay,
+                            )
+                            await asyncio.sleep(delay)
+                            continue
+                        if resp.status != 200:
+                            err_text = await resp.text()
+                            raise HermesAgentError(
+                                f"HTTP {resp.status} in chat completion: {err_text}"
+                            )
+                        return await resp.json()
+            except TimeoutError as err:
+                if attempt < DEFAULT_MAX_RETRIES_PER_MODEL:
+                    await asyncio.sleep(compute_backoff_seconds(attempt))
+                    continue
+                raise CannotConnect(
+                    f"Timeout waiting for Hermes Agent completion at {url}"
+                ) from err
+            except aiohttp.ClientError as err:
+                if attempt < DEFAULT_MAX_RETRIES_PER_MODEL:
+                    await asyncio.sleep(compute_backoff_seconds(attempt))
+                    continue
+                raise CannotConnect(
+                    f"ClientError during chat completion at {url}: {err}"
+                ) from err
+        raise HermesAgentError("Exhausted retries in chat completion")
 
     async def async_get_sessions(self) -> list[dict[str, Any]]:
         """Fetch list of conversation sessions from Hermes Agent."""
