@@ -60,6 +60,11 @@ def _build_smart_notify_payload(
     eff_topic = topic or extra.get("topic")
     eff_tag = tag or extra.get("tag")
     eff_category = extra.get("category")
+    if not eff_category:
+        if eff_tag:
+            eff_category = str(eff_tag).strip().lower().replace("-", "_")[:48]
+        elif eff_topic:
+            eff_category = str(eff_topic).strip().lower()[:48]
     eff_effect = effect or extra.get("effect")
     eff_expandable = (
         expandable_details
@@ -112,6 +117,22 @@ def _build_smart_notify_payload(
         payload["feedback"] = bool(eff_feedback)
     if inline_keyboard is not None:
         payload["inline_keyboard"] = inline_keyboard
+    for opt_key in (
+        "clickAction",
+        "url",
+        "color",
+        "image",
+        "timeout",
+        "sticky",
+        "progress",
+        "progress_max",
+        "vibrationPattern",
+        "alert_once",
+        "notification_icon",
+        "pixel_actions",
+    ):
+        if opt_key in extra and extra[opt_key] is not None:
+            payload[opt_key] = extra[opt_key]
     return payload
 
 
