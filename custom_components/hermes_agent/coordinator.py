@@ -6,6 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -170,7 +171,11 @@ class HermesAgentDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             }
         except CannotConnect as err:
             raise UpdateFailedUnreachable(f"Cannot reach Hermes Agent: {err}") from err
-        except (InvalidAuth, HermesAgentError) as err:
+        except InvalidAuth as err:
+            raise ConfigEntryAuthFailed(
+                f"Authentication error communicating with Hermes Agent: {err}"
+            ) from err
+        except HermesAgentError as err:
             raise UpdateFailed(f"Error communicating with Hermes Agent: {err}") from err
         except Exception as err:
             raise UpdateFailed(
