@@ -10,8 +10,8 @@ export const hermesPanelStyles = css`
     --faserf-accent-soft: color-mix(in oklch, var(--faserf-accent) 16%, transparent);
     --faserf-accent-300: color-mix(in oklch, var(--faserf-accent) 72%, var(--primary-text-color));
   }
-  :host([data-theme="dark"]),
-  :host([data-theme="oled"]) {
+  :host([data-faserf-theme="dark"]),
+  :host([data-faserf-theme="oled"]) {
     --faserf-text: oklch(0.985 0 0);
     --faserf-text-muted: oklch(0.74 0.012 286);
   }
