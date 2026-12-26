@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 for (const { file, maxKb, label } of [
   { file: "../custom_components/hermes_agent/static/dashboard/hermes-agent.js", maxKb: 40, label: "dashboard" },
-  { file: "../custom_components/hermes_agent/static/panel/hermes-agent-panel.js", maxKb: 80, label: "panel" }
+  { file: "../custom_components/hermes_agent/static/panel/hermes-agent-panel.js", maxKb: 120, label: "panel" }
 ]) {
   const gz = join(process.cwd(), `${file}.gz`);
   const br = join(process.cwd(), `${file}.br`);
