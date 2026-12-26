@@ -7,6 +7,10 @@
         "data": {
           "api_url": "API-URL",
           "api_key": "API-Schlüssel (optional)"
+        },
+        "data_description": {
+          "api_url": "Basis-URL deines Hermes Agent HTTP-API-Gateways (z. B. http://127.0.0.1:8642).",
+          "api_key": "Optionales Bearer-Token / API_SERVER_KEY zur Authentifizierung am Hermes Agent Gateway."
         }
       },
       "privacy": {
@@ -16,6 +20,33 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du verstehst, welche Daten Hermes Agent an deinen konfigurierten Endpunkt sendet.",
+          "sentinel_issues_opt_in": "Wenn aktiviert, können geschwärzte Fehlerdiagnosen über HA Sentinel geteilt werden.",
+          "sentinel_analytics_opt_in": "Wenn aktiviert, können anonyme Nutzungszähler über HA Sentinel geteilt werden."
+        }
+      },
+      "reconfigure": {
+        "title": "Hermes Agent neu konfigurieren",
+        "description": "Aktualisiere die API-Endpunkt-URL und den optionalen API-Schlüssel für diese Hermes Agent Instanz.",
+        "data": {
+          "api_url": "API-URL",
+          "api_key": "API-Schlüssel (optional)"
+        },
+        "data_description": {
+          "api_url": "Basis-URL deines Hermes Agent HTTP-API-Gateways (z. B. http://127.0.0.1:8642).",
+          "api_key": "Optionales Bearer-Token / API_SERVER_KEY zur Authentifizierung am Hermes Agent Gateway."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Hermes Agent erneut authentifizieren",
+        "description": "Gib einen gültigen API-Schlüssel ein, um die Verbindung zu Hermes Agent wiederherzustellen.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Gültiges Bearer-Token / API_SERVER_KEY zur Authentifizierung am Hermes Agent Gateway."
         }
       }
     },
@@ -82,6 +113,31 @@
               "github_token": "GitHub Personal Access Token (optionales Override)"
             }
           }
+        },
+        "data_description": {
+          "chat_model": "Modell-ID für Home Assistant Assist-Konversationen.",
+          "prompt": "System-Prompt-Vorlage für Assist-Konversationsanfragen.",
+          "temperature": "Sampling-Temperatur für Assist-Antworten (niedriger = deterministischer).",
+          "top_p": "Nucleus-Sampling-Schwelle für Assist-Antworten.",
+          "max_tokens": "Maximale Anzahl generierter Tokens pro Assist-Antwort.",
+          "llm_hass_api": "Home Assistant LLM-API, die Hermes für Gerätesteuerungs-Tool-Aufrufe erhält.",
+          "ai_task_model": "Modell-ID für strukturierte AI-Task-Anfragen.",
+          "ai_task_prompt": "System-Prompt-Vorlage für AI-Task-Entitätsanfragen.",
+          "ai_task_temperature": "Sampling-Temperatur für AI-Task-Anfragen (niedriger = deterministischer).",
+          "ai_task_max_tokens": "Maximale Anzahl generierter Tokens pro AI-Task-Antwort.",
+          "scan_interval": "Abfrageintervall des Coordinators für Hermes Agent Status-Endpunkte (in Sekunden).",
+          "dual_ai_enabled": "Leitet einfache Gerätebefehle über einen schnellen System-1-Vorrouter, bevor Hermes aufgerufen wird.",
+          "sys1_api_url": "Basis-URL der OpenAI-kompatiblen System-1-Router-API (z. B. OmniRoute /v1).",
+          "sys1_api_key": "Optionaler API-Schlüssel als Bearer-Token für den System-1-Router.",
+          "sys1_model": "Modell oder Routing-Kaskade für den System-1-Vorrouter.",
+          "sys1_prompt": "System-Prompt-Vorlage für System 1; unterstützt {room}, {device} und {time}.",
+          "sys1_temperature": "Sampling-Temperatur für System-1-Klassifikation (0.0 aktiviert Caching).",
+          "sys1_max_tokens": "Maximale Anzahl generierter Tokens des System-1-Routers.",
+          "sys1_timeout": "Timeout in Sekunden, bevor System 1 an Hermes Agent zurückfällt.",
+          "dual_ai_exposed_only": "Beschränkt System-1-Aktionen auf explizit für Assist freigegebene Entitäten.",
+          "dual_ai_granularity": "Detailgrad der Aktionen für den System-1-Router (vollständig, kompakt oder zustandsabhängig).",
+          "dual_ai_max_choices": "Maximale Anzahl der Kandidatenoptionen für System 1 (begrenzt auf 255).",
+          "dual_ai_fast_confirm": "Gibt sofort eine lokale Bestätigung zurück, nachdem System 1 eine Aktion ausgeführt hat."
         }
       }
     }

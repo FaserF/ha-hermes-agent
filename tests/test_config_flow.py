@@ -109,3 +109,73 @@ async def test_options_flow(hass, mock_config_entry):
     save_result = await flow.async_step_init(user_input=new_options)
     assert save_result["type"] == "create_entry"
     assert save_result["data"][CONF_CHAT_MODEL] == "hermes-agent-v2"
+
+
+@pytest.mark.asyncio
+async def test_config_flow_reconfigure_and_reauth(hass, mock_config_entry):
+    """Test reconfigure and reauth_confirm steps render and update entries."""
+    flow = HermesAgentConfigFlow()
+    flow.hass = hass
+
+    with (
+        patch.object(
+            flow,
+            "_get_reconfigure_entry",
+            return_value=mock_config_entry,
+            create=True,
+        ),
+        patch(
+            "custom_components.hermes_agent.client.HermesAgentClient.async_check_health",
+            new_callable=AsyncMock,
+            return_value={"status": "ok"},
+        ),
+        patch.object(
+            flow,
+            "async_reconfigure_entry",
+            new_callable=AsyncMock,
+            return_value={"type": "abort", "reason": "reconfigure_successful"},
+        ) as mock_reconf,
+    ):
+        form = await flow.async_step_reconfigure(user_input=None)
+        assert form["type"] == "form"
+        assert form["step_id"] == "reconfigure"
+        res = await flow.async_step_reconfigure(
+            user_input={
+                CONF_API_URL: "http://192.0.2.20:8642/",
+                CONF_API_KEY: "new_key",
+            }
+        )
+        assert res["type"] == "abort"
+        assert res["reason"] == "reconfigure_successful"
+        mock_reconf.assert_awaited_once_with(
+            {CONF_API_URL: "http://192.0.2.20:8642", CONF_API_KEY: "new_key"}
+        )
+
+    with (
+        patch.object(
+            flow,
+            "_get_reauth_entry",
+            return_value=mock_config_entry,
+            create=True,
+        ),
+        patch(
+            "custom_components.hermes_agent.client.HermesAgentClient.async_check_health",
+            new_callable=AsyncMock,
+            return_value={"status": "ok"},
+        ),
+        patch.object(
+            flow,
+            "async_reauth_entry",
+            new_callable=AsyncMock,
+            return_value={"type": "abort", "reason": "reauth_successful"},
+        ) as mock_reauth,
+    ):
+        form = await flow.async_step_reauth_confirm(user_input=None)
+        assert form["type"] == "form"
+        assert form["step_id"] == "reauth_confirm"
+        res = await flow.async_step_reauth_confirm(
+            user_input={CONF_API_KEY: "rotated_key"}
+        )
+        assert res["type"] == "abort"
+        assert res["reason"] == "reauth_successful"
+        mock_reauth.assert_awaited_once_with({CONF_API_KEY: "rotated_key"})

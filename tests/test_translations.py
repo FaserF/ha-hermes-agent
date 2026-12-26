@@ -39,3 +39,18 @@ def test_translation_keys_parity():
 
     assert strings_keys == en_keys, f"Mismatch in en.json: {strings_keys ^ en_keys}"
     assert strings_keys == de_keys, f"Mismatch in de.json: {strings_keys ^ de_keys}"
+
+
+def test_translation_data_description_completeness():
+    """Verify every config/options step data field has a data_description in all locales."""
+    base_dir = Path(__file__).parent.parent / "custom_components" / "hermes_agent"
+    for rel in ("strings.json", "translations/en.json", "translations/de.json"):
+        data = json.loads((base_dir / rel).read_text(encoding="utf-8"))
+        missing: list[str] = []
+        for section in ("config", "options"):
+            for step_id, step_data in data.get(section, {}).get("step", {}).items():
+                desc_map = step_data.get("data_description", {})
+                for field in step_data.get("data", {}):
+                    if not desc_map.get(field):
+                        missing.append(f"{section}.step.{step_id}.{field}")
+        assert not missing, f"{rel} missing data_description: {missing}"
