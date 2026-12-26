@@ -52,6 +52,8 @@ TO_REDACT = {
     "phone",
     "webhook_url",
     "webhook_secret",
+    "url",
+    "configuration_url",
 }
 
 ISSUE_KEYS_TO_REDACT: set[str] = {
