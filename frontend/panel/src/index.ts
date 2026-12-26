@@ -65,6 +65,7 @@ export class HermesAgentPanel extends LitElement {
   @state() private _jobFilter = "all";
   @state() private _jobQuery = "";
   @state() private _busy = false;
+  @state() private _loadAttempted = false;
   @state() private _sending = false;
   @state() private _msg = "";
   @state() private _err = "";
@@ -95,13 +96,14 @@ export class HermesAgentPanel extends LitElement {
     if (changed.has("hass") && this.hass && this._tab === "system" && this._sysTab === "config" && !this._cfg.entries && !this._cfg.loading) {
       void this._loadConfig(this._preferredEntryId);
     }
-    if (changed.has("hass") && this.hass && !this._snap && !this._busy) {
+    if (changed.has("hass") && this.hass && !this._snap && !this._busy && !this._loadAttempted) {
       void this._load();
     }
   }
 
   private async _load(): Promise<void> {
     if (!this.hass) return;
+    this._loadAttempted = true;
     this._busy = true;
     this._err = "";
     try {

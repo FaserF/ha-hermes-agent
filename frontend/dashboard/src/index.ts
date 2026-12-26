@@ -16,6 +16,8 @@ export class HermesStatusCard extends LitElement {
     .val { font-weight: 700; color: var(--faserf-accent, var(--primary-color)); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
     .lbl { font-size: 0.75rem; color: var(--faserf-text-muted, var(--secondary-text-color)); }
     a { color: var(--faserf-accent, var(--primary-color)); text-decoration: none; font-size: 0.85rem; }
+    a:focus-visible { outline: 2px solid var(--faserf-accent, var(--primary-color)); outline-offset: 2px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
   `;
 
   public setConfig(config: Record<string, unknown>): void {
@@ -60,6 +62,8 @@ export class HermesPromptFeature extends LitElement {
     .row { display: flex; gap: 6px; padding-top: 6px; }
     input { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-size: 0.85rem; }
     button { border: none; border-radius: var(--faserf-radius-sm, 8px); padding: 6px 12px; background: var(--faserf-accent, var(--primary-color)); color: var(--faserf-accent-contrast, var(--text-primary-color)); cursor: pointer; font: inherit; font-size: 0.85rem; }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--faserf-accent, var(--primary-color)); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
   `;
 
   private async _send(): Promise<void> {
@@ -76,7 +80,7 @@ export class HermesPromptFeature extends LitElement {
   protected render() {
     return html`
       <div class="row">
-        <input placeholder="Ask Hermes..." .value=${this._text} @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._send()} />
+        <input aria-label="Ask Hermes" placeholder="Ask Hermes..." .value=${this._text} @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._send()} />
         <button @click=${this._send} ?disabled=${this._busy}>Send</button>
       </div>
     `;
