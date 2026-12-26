@@ -168,6 +168,8 @@ class HermesAgentDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "toolsets_total": len(toolsets),
                 "capabilities": capabilities,
                 "model_options": model_options,
+                "last_autopilot_decision": detailed.get("last_autopilot_decision"),
+                "pending_approvals": detailed.get("pending_approvals") or [],
             }
         except CannotConnect as err:
             raise UpdateFailedUnreachable(f"Cannot reach Hermes Agent: {err}") from err

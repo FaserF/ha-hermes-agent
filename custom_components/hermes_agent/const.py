@@ -146,8 +146,14 @@ CONF_DUAL_AI_EXPOSED_ONLY: Final = "dual_ai_exposed_only"
 CONF_DUAL_AI_GRANULARITY: Final = "dual_ai_granularity"
 CONF_DUAL_AI_MAX_CHOICES: Final = "dual_ai_max_choices"
 CONF_DUAL_AI_FAST_CONFIRM: Final = "dual_ai_fast_confirm"
+CONF_ENABLE_FLEET_EVENT_BRIDGE: Final = "enable_fleet_event_bridge"
+CONF_FLEET_EVENT_BRIDGE_DOMAINS: Final = "fleet_event_bridge_domains"
+CONF_PLUGIN_API_URL: Final = "plugin_api_url"
 
 DEFAULT_DUAL_AI_ENABLED: Final = False
+DEFAULT_ENABLE_FLEET_EVENT_BRIDGE: Final = True
+DEFAULT_FLEET_EVENT_BRIDGE_DOMAINS: Final = "agy_headless,paseo"
+DEFAULT_PLUGIN_API_URL: Final = ""
 DEFAULT_SYS1_API_URL: Final = ""
 DEFAULT_SYS1_API_KEY: Final = ""
 DEFAULT_SYS1_MODEL: Final = ""

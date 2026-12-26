@@ -37,8 +37,11 @@ from .const import (
     CONF_DUAL_AI_FAST_CONFIRM,
     CONF_DUAL_AI_GRANULARITY,
     CONF_DUAL_AI_MAX_CHOICES,
+    CONF_ENABLE_FLEET_EVENT_BRIDGE,
+    CONF_FLEET_EVENT_BRIDGE_DOMAINS,
     CONF_LLM_HASS_API,
     CONF_MAX_TOKENS,
+    CONF_PLUGIN_API_URL,
     CONF_PROMPT,
     CONF_SCAN_INTERVAL,
     CONF_SYS1_API_KEY,
@@ -60,7 +63,10 @@ from .const import (
     DEFAULT_DUAL_AI_FAST_CONFIRM,
     DEFAULT_DUAL_AI_GRANULARITY,
     DEFAULT_DUAL_AI_MAX_CHOICES,
+    DEFAULT_ENABLE_FLEET_EVENT_BRIDGE,
+    DEFAULT_FLEET_EVENT_BRIDGE_DOMAINS,
     DEFAULT_MAX_TOKENS,
+    DEFAULT_PLUGIN_API_URL,
     DEFAULT_PROMPT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SYS1_API_KEY,
@@ -318,6 +324,22 @@ def build_options_schema(
                     CONF_DUAL_AI_FAST_CONFIRM, DEFAULT_DUAL_AI_FAST_CONFIRM
                 ),
             ): BooleanSelector(),
+            vol.Optional(
+                CONF_ENABLE_FLEET_EVENT_BRIDGE,
+                default=entry_options.get(
+                    CONF_ENABLE_FLEET_EVENT_BRIDGE, DEFAULT_ENABLE_FLEET_EVENT_BRIDGE
+                ),
+            ): BooleanSelector(),
+            vol.Optional(
+                CONF_FLEET_EVENT_BRIDGE_DOMAINS,
+                default=entry_options.get(
+                    CONF_FLEET_EVENT_BRIDGE_DOMAINS, DEFAULT_FLEET_EVENT_BRIDGE_DOMAINS
+                ),
+            ): TextSelector(),
+            vol.Optional(
+                CONF_PLUGIN_API_URL,
+                default=entry_options.get(CONF_PLUGIN_API_URL, DEFAULT_PLUGIN_API_URL),
+            ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
         }
     )
 

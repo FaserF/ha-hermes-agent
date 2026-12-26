@@ -22,6 +22,7 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import HermesAgentDataUpdateCoordinator
+from .fleet_event_bridge import async_setup_fleet_event_bridge
 from .frontend import async_setup_frontend
 from .helpers import set_integration_version
 from .jobs_service import (
@@ -85,6 +86,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_register_job_crud_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(async_setup_fleet_event_bridge(hass, entry, session))
     entry.async_on_unload(await async_setup_frontend(hass))
     if (unload_llm := await async_setup_llm_api(hass)) is not None:
         entry.async_on_unload(unload_llm)
