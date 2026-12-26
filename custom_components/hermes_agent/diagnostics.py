@@ -13,6 +13,9 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_API_KEY,
+    CONF_API_URL,
+    CONF_SYS1_API_KEY,
+    CONF_SYS1_API_URL,
     DATA_CLIENT,
     DATA_COORDINATOR,
     DEFAULT_MANUFACTURER,
@@ -23,7 +26,16 @@ from .coordinator import HermesAgentDataUpdateCoordinator
 
 TO_REDACT = {
     CONF_API_KEY,
+    CONF_API_URL,
+    CONF_SYS1_API_KEY,
+    CONF_SYS1_API_URL,
     "api_key",
+    "api_url",
+    "sys1_api_key",
+    "sys1_api_url",
+    "github_token",
+    "v1_url",
+    "root_url",
     "token",
     "access_token",
     "refresh_token",
@@ -48,6 +60,10 @@ ISSUE_KEYS_TO_REDACT: set[str] = {
     "ip",
     "ip_address",
     "mac",
+    "api_url",
+    "sys1_api_url",
+    "sys1_api_key",
+    "github_token",
     "token",
     "access_token",
     "refresh_token",
@@ -102,8 +118,13 @@ async def async_get_config_entry_diagnostics(
             "pref_disable_polling": entry.pref_disable_polling,
         },
         "client": {
-            "v1_url": client.v1_url if client else None,
-            "root_url": client.root_url if client else None,
+            **async_redact_data(
+                {
+                    "v1_url": client.v1_url if client else None,
+                    "root_url": client.root_url if client else None,
+                },
+                TO_REDACT,
+            ),
             "has_api_key": bool(client and client._api_key),
         },
     }
@@ -111,7 +132,7 @@ async def async_get_config_entry_diagnostics(
     if coordinator:
         diag["coordinator"] = {
             "last_update_success": coordinator.last_update_success,
-            "data": _to_json_safe(coordinator.data),
+            "data": async_redact_data(_to_json_safe(coordinator.data), TO_REDACT),
             "models_count": len(coordinator.data.get("models", []))
             if coordinator.data
             else 0,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.core import callback
@@ -55,14 +56,12 @@ async def async_setup_panel(
         "config_panel_domain": DOMAIN,
         "handle_safe_area": True,
     }
-    try:
+    with suppress(TypeError, ValueError):
         sig = inspect.signature(panel_custom.async_register_panel)
         if not any(
             p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
         ):
             kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-    except (TypeError, ValueError):
-        pass
 
     await panel_custom.async_register_panel(hass, **kwargs)
 
