@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from .pii_migration import async_sanitize_entry_and_registry
-
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -30,6 +28,7 @@ from .jobs_service import (
     async_unload_job_crud_services,
 )
 from .llm_api import async_setup_llm_api
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_setup_services, async_unload_services
 from .ws_api import async_setup_ws_api
 
@@ -47,6 +46,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Hermes Agent from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "Hermes Agent")
     try:
         from homeassistant.loader import async_get_integration
 
