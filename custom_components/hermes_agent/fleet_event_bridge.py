@@ -10,7 +10,7 @@ from typing import Any
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 
 from .const import (
     CONF_API_KEY,
@@ -99,6 +99,7 @@ def async_setup_fleet_event_bridge(
         except (aiohttp.ClientError, TimeoutError) as err:
             LOGGER.debug("Fleet event bridge forward skipped for %s: %s", event_type, err)
 
+    @callback
     def _on_event(event: Event) -> None:
         now = time.time()
         expired = [k for k, ts in seen.items() if now - ts > 30.0]
