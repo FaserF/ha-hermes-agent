@@ -53,6 +53,9 @@ def test_semver_format_in_pyproject():
         manifest = json.load(f)
     manifest_version = manifest["version"]
 
-    assert pyproject_version == manifest_version, (
+    # Allow automated -devN suffix in pyproject.toml while manifest.json tracks base SemVer.
+    pyproject_base = re.sub(r"-dev\d*$", "", pyproject_version)
+    manifest_base = re.sub(r"-dev\d*$", "", manifest_version)
+    assert pyproject_base == manifest_base, (
         f"Version mismatch: pyproject={pyproject_version}, manifest={manifest_version}"
     )
